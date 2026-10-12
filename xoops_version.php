@@ -21,7 +21,7 @@ $modversion = array();
 
 //---模組基本資訊---//
 $modversion['name'] = _MI_CLUB_NAME;
-$modversion['version'] = '1.0';
+$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '2.0.0-Stable' : '2.0';
 $modversion['description'] = _MI_CLUB_DESC;
 $modversion['author'] = _MI_CLUB_AUTHOR;
 $modversion['credits'] = _MI_CLUB_CREDITS;
@@ -96,5 +96,5 @@ $modversion['config'][$i] = [
     'description' => '_MI_CLUB_STU_CAN_APPLY_GRADE_DESC',
     'formtype' => 'textbox',
     'valuetype' => 'text',
-    'default' => '7;8',
+    'default' => '1;2',
 ];

@@ -28,7 +28,7 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 /*-----------功能函數區----------*/
 
 /*-----------變數過濾----------*/
-$op = Request::getString('op');
+$op      = Request::getString('op');
 $club_id = Request::getInt('club_id');
 
 /*-----------執行動作判斷區----------*/
@@ -86,7 +86,7 @@ switch ($op) {
 }
 
 /*-----------秀出結果區--------------*/
-$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu));
+$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('now_op', $op);
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/club/css/module.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';

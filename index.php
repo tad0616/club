@@ -32,15 +32,15 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 /*-----------功能函數區----------*/
 
 /*-----------變數過濾----------*/
-$op = Request::getString('op');
-$mode = Request::getString('mode');
-$club_id = Request::getInt('club_id');
-$stu_id = Request::getInt('stu_id');
+$op       = Request::getString('op');
+$mode     = Request::getString('mode');
+$club_id  = Request::getInt('club_id');
+$stu_id   = Request::getInt('stu_id');
 $apply_id = Request::getInt('apply_id');
-$year = Request::getInt('year', Tools::get_club_year());
-$seme = Request::getInt('seme', Tools::get_club_seme());
-$to = Request::getString('to');
-$key = Request::getString('key');
+$year     = Request::getInt('year', Tools::get_club_year());
+$seme     = Request::getInt('seme', Tools::get_club_seme());
+$to       = Request::getString('to');
+$key      = Request::getString('key');
 
 /*-----------執行動作判斷區----------*/
 switch ($op) {
@@ -157,7 +157,7 @@ switch ($op) {
 }
 
 /*-----------秀出結果區--------------*/
-$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu));
+$xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('stu_can_see_result', $xoopsModuleConfig['stu_can_see_result']);
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/club/css/module.css');

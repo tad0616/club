@@ -93,7 +93,7 @@ $objActSheet->getStyle("A1:E{$i}")->getAlignment()
 $objPHPExcel->setActiveSheetIndex(0);
 $excel_title = (_CHARSET === 'UTF-8') ? iconv('UTF-8', 'Big5', $excel_title) : $excel_title;
 header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-header("Content-Disposition: attachment;filename={$excel_title}.xlsx");
+header('Content-Disposition: attachment; filename="' . rawurlencode($excel_title) . '.xlsx"');
 header('Cache-Control: max-age=0');
 $objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
 $objWriter->setPreCalculateFormulas(false);

@@ -30,7 +30,10 @@ use XoopsModules\Tadtools\Utility;
 $GLOBALS['xoopsOption']['template_main'] = 'club_adm_main.tpl';
 require_once __DIR__ . '/header.php';
 require_once dirname(__DIR__) . '/function.php';
+require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
 $_SESSION['club_adm'] = true;
+$token = new \XoopsFormHiddenToken();
+$xoopsTpl->assign('token_form', $token->render());
 $TadDataCenter = new TadDataCenter('club');
 
 /*-----------功能函數區----------*/
@@ -143,6 +146,7 @@ $copy_students = Request::getInt('copy_students');
 /*-----------執行動作判斷區----------*/
 switch ($op) {
     case 'save_club_officer':
+        Utility::xoops_security_check();
         $club_ys = save_club_officer($club_year, $club_seme, $club, $copy_from_ys, $copy_students);
         redirect_header($_SERVER['PHP_SELF'] . "?club_ys={$club_ys}", 3, '儲存完成');
         break;

@@ -1,11 +1,11 @@
 <{if 'import'|have_apply_power}>
     <{if $ok_num < $club_num}>
         <div class="pull-right float-right bar">
-            <a href="index.php?op=choice_result_random&club_id=<{$club_id}>" class="btn btn-primary"><i class="fa fa-check-square-o" aria-hidden="true"></i> 亂數錄取</a>
+            <a href="index.php?op=choice_result_random&club_id=<{$club_id|default:''}>" class="btn btn-primary"><i class="fa fa-check-square" aria-hidden="true"></i> 亂數錄取</a>
         </div>
     <{/if}>
     <h3 class="club" style="margin:20px auto;">
-    <{$club_year}>-<{$club_seme}> 選填<{$club_title}>學生一覽
+    <{$club_year|default:''}>-<{$club_seme|default:''}> 選填<{$club_title|default:''}>學生一覽
     </h3>
 
     <table class="table table-striped table-hover" style="background:white;margin:20px auto;">
@@ -30,9 +30,9 @@
                 <td><{$stu.choice_result}></td>
                 <td>
                     <{if $stu.choice_result=='' and $ok_num < $club_num}>
-                        <a href="index.php?op=choice_result_ok&apply_id=<{$stu.apply_id}>&club_id=<{$club_id}>&to=clubTab2"><img src="images/checked.png" alt="點我優先錄取" data-toggle="tooltip" title="點我優先錄取"></a>
+                        <a href="index.php?op=choice_result_ok&apply_id=<{$stu.apply_id}>&club_id=<{$club_id|default:''}>&to=clubTab2"><img src="images/checked.png" alt="點我優先錄取" data-toggle="tooltip" title="點我優先錄取"></a>
                     <{else}>
-                        <a href="index.php?op=choice_result_del_ok&apply_id=<{$stu.apply_id}>&club_id=<{$club_id}>&to=clubTab2"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></a>
+                        <a href="index.php?op=choice_result_del_ok&apply_id=<{$stu.apply_id}>&club_id=<{$club_id|default:''}>&to=clubTab2"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></a>
                     <{/if}>
                 </td>
             </tr>

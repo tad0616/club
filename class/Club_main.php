@@ -37,11 +37,12 @@ class Club_main
 
         // 找出各社團被當作第一志願的人數
         $choice1 = Club_choice::get_sort_count($year, $seme, '', 1);
+        Utility::test($choice1, 'choice1', 'dd');
         $xoopsTpl->assign('choice1', $choice1);
 
         // 找出各社團被正取人數
         $clubs_ok_num = Club_choice::get_ok_num($year, $seme);
-        $clubs_ok_sum = (int) array_sum($clubs_ok_num);
+        $clubs_ok_sum = is_array($clubs_ok_num) ? (int) array_sum($clubs_ok_num) : 0;
         $xoopsTpl->assign('clubs_ok_num', $clubs_ok_num);
         $xoopsTpl->assign('clubs_ok_sum', $clubs_ok_sum);
 
@@ -50,10 +51,10 @@ class Club_main
 
         // 找出所有學生人數
         // 可選填年級
-        $stu_can_apply_grade_arr = explode(';', $xoopsModuleConfig['stu_can_apply_grade']);
-        $xoopsTpl->assign('stu_can_apply_grade_txt', implode('、', $stu_can_apply_grade_arr));
+        $stu_can_apply_grade_arr = explode(';', str_replace([' ', '；'], ['', ';'], $xoopsModuleConfig['stu_can_apply_grade']));
+        $xoopsTpl->assign('stu_can_apply_grade_txt', implode('、', (array) $stu_can_apply_grade_arr));
         $stu_id_arr = Tools::get_school_year_stus_id($year, $stu_can_apply_grade_arr);
-        $stu_count = sizeof($stu_id_arr);
+        $stu_count  = sizeof($stu_id_arr);
         $xoopsTpl->assign('stu_count', $stu_count);
 
         // 尚未正取數
@@ -61,7 +62,7 @@ class Club_main
         $xoopsTpl->assign('clubs_not_ok_sum', $clubs_not_ok_sum);
 
         // 找出已選填人數
-        $chosen_stu = Club_choice::get_chosen_stu($year, $seme);
+        $chosen_stu   = Club_choice::get_chosen_stu($year, $seme);
         $chosen_count = sizeof($chosen_stu);
         $xoopsTpl->assign('chosen_count', $chosen_count);
 
@@ -111,7 +112,7 @@ class Club_main
         $club_tea_name = !isset($DBV['club_tea_name']) ? '' : $DBV['club_tea_name'];
         $xoopsTpl->assign('club_tea_name', $club_tea_name);
         //設定 club_tea_uid 欄位的預設值
-        $user_uid = $xoopsUser ? $xoopsUser->uid() : "";
+        $user_uid     = $xoopsUser ? $xoopsUser->uid() : "";
         $club_tea_uid = !isset($DBV['club_tea_uid']) ? $user_uid : $DBV['club_tea_uid'];
         $xoopsTpl->assign('club_tea_uid', $club_tea_uid);
         //設定 club_desc 欄位的預設值
@@ -143,7 +144,7 @@ class Club_main
 
         //加入Token安全機制
         include_once XOOPS_ROOT_PATH . "/class/xoopsformloader.php";
-        $token = new \XoopsFormHiddenToken();
+        $token      = new \XoopsFormHiddenToken();
         $token_form = $token->render();
         $xoopsTpl->assign("token_form", $token_form);
         $xoopsTpl->assign('action', $_SERVER["PHP_SELF"]);
@@ -161,24 +162,24 @@ class Club_main
         $myts = \MyTextSanitizer::getInstance();
         if (!empty($club)) {
             foreach ($club as $k => $v) {
-                $$k = $myts->addSlashes($v);
+                $$k = addslashes($v);
             }
         } else {
             //XOOPS表單安全檢查
             Utility::xoops_security_check();
 
-            $club_year = (int) $_POST['club_year'];
-            $club_seme = (int) $_POST['club_seme'];
-            $club_title = $myts->addSlashes($_POST['club_title']);
-            $club_num = $myts->addSlashes($_POST['club_num']);
-            $club_tea_name = $myts->addSlashes($_POST['club_tea_name']);
+            $club_year     = (int) $_POST['club_year'];
+            $club_seme     = (int) $_POST['club_seme'];
+            $club_title    = addslashes($_POST['club_title']);
+            $club_num      = (int) $_POST['club_num'];
+            $club_tea_name = addslashes($_POST['club_tea_name']);
             //取得使用者編號
             $club_tea_uid = ($xoopsUser) ? $xoopsUser->uid() : 0;
             $club_tea_uid = !empty($_POST['club_tea_uid']) ? (int) $_POST['club_tea_uid'] : $club_tea_uid;
-            $club_desc = $myts->addSlashes($_POST['club_desc']);
-            $club_place = $myts->addSlashes($_POST['club_place']);
-            $club_note = $myts->addSlashes($_POST['club_note']);
-            $club_grade = implode(',', $_POST['club_grade']);
+            $club_desc    = addslashes($_POST['club_desc']);
+            $club_place   = addslashes($_POST['club_place']);
+            $club_note    = addslashes($_POST['club_note']);
+            $club_grade   = implode(',', array_map('intval', array_intersect((array) ($_POST['club_grade'] ?? []), range(1, 12))));
         }
 
         $sql = "insert into `" . $xoopsDB->prefix("club_main") . "` (
@@ -222,7 +223,7 @@ class Club_main
         }
 
         $club_id = (int) $club_id;
-        $all = self::get($club_id);
+        $all     = self::get($club_id);
 
         //找出目前當作第一志願的學生
         $choice1_stu_arr = Club_choice::get_sort_stu($club_id, 1);
@@ -236,18 +237,18 @@ class Club_main
 
         $myts = \MyTextSanitizer::getInstance();
         //過濾讀出的變數值
-        $all['club_id'] = (int) $all['club_id'];
-        $all['club_year'] = $myts->htmlSpecialChars($all['club_year']);
-        $all['club_seme'] = $myts->htmlSpecialChars($all['club_seme']);
-        $all['club_title'] = $myts->htmlSpecialChars($all['club_title']);
-        $all['club_num'] = $myts->htmlSpecialChars($all['club_num']);
-        $all['club_tea_name'] = $myts->htmlSpecialChars($all['club_tea_name']);
-        $all['club_tea_uid'] = (int) $all['club_tea_uid'];
-        $all['club_desc'] = $myts->displayTarea($all['club_desc'], 1, 1, 0, 1, 0);
-        $all['club_place'] = $myts->htmlSpecialChars($all['club_place']);
-        $all['club_note'] = $myts->displayTarea($all['club_note'], 0, 1, 0, 1, 1);
-        $all['club_grade'] = explode(',', $all['club_grade']);
-        $all['club_grade_txt'] = implode('、', $all['club_grade']);
+        $all['club_id']        = (int) $all['club_id'];
+        $all['club_year']      = $myts->htmlSpecialChars($all['club_year']);
+        $all['club_seme']      = $myts->htmlSpecialChars($all['club_seme']);
+        $all['club_title']     = $myts->htmlSpecialChars($all['club_title']);
+        $all['club_num']       = $myts->htmlSpecialChars($all['club_num']);
+        $all['club_tea_name']  = $myts->htmlSpecialChars($all['club_tea_name']);
+        $all['club_tea_uid']   = (int) $all['club_tea_uid'];
+        $all['club_desc']      = $myts->displayTarea($all['club_desc'], 1, 1, 0, 1, 0);
+        $all['club_place']     = $myts->htmlSpecialChars($all['club_place']);
+        $all['club_note']      = $myts->displayTarea($all['club_note'], 0, 1, 0, 1, 1);
+        $all['club_grade']     = explode(',', $all['club_grade']);
+        $all['club_grade_txt'] = implode('、', (array) $all['club_grade']);
 
         //以下會產生這些變數： $club_year, $club_seme, $club_title, $club_num, $club_tea_name, $club_tea_uid, $club_desc, $club_place, $club_note
         foreach ($all as $k => $v) {
@@ -284,19 +285,19 @@ class Club_main
 
         $myts = \MyTextSanitizer::getInstance();
 
-        $club_id = (int) $_POST['club_id'];
-        $club_year = (int) $_POST['club_year'];
-        $club_seme = (int) $_POST['club_seme'];
-        $club_title = $myts->addSlashes($_POST['club_title']);
-        $club_num = $myts->addSlashes($_POST['club_num']);
-        $club_tea_name = $myts->addSlashes($_POST['club_tea_name']);
+        $club_id       = (int) $_POST['club_id'];
+        $club_year     = (int) $_POST['club_year'];
+        $club_seme     = (int) $_POST['club_seme'];
+        $club_title    = addslashes((string) ($_POST['club_title'] ?? ''));
+        $club_num      = (int) ($_POST['club_num'] ?? 0);
+        $club_tea_name = addslashes($_POST['club_tea_name']);
         //取得使用者編號
         $club_tea_uid = ($xoopsUser) ? $xoopsUser->uid() : 0;
         $club_tea_uid = !empty($_POST['club_tea_uid']) ? (int) $_POST['club_tea_uid'] : $club_tea_uid;
-        $club_desc = $myts->addSlashes($_POST['club_desc']);
-        $club_place = $myts->addSlashes($_POST['club_place']);
-        $club_note = $myts->addSlashes($_POST['club_note']);
-        $club_grade = implode(',', $_POST['club_grade']);
+        $club_desc    = addslashes($_POST['club_desc']);
+        $club_place   = addslashes($_POST['club_place']);
+        $club_note    = addslashes($_POST['club_note']);
+        $club_grade   = implode(',', array_map('intval', array_intersect((array) ($_POST['club_grade'] ?? []), range(1, 12))));
 
         $sql = "update `" . $xoopsDB->prefix("club_main") . "` set
         `club_year` = '{$club_year}',
@@ -343,7 +344,7 @@ class Club_main
         $sql = "select * from `" . $xoopsDB->prefix("club_main") . "`
         where `club_id` = '{$club_id}'";
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-        $data = $xoopsDB->fetchArray($result);
+        $data   = $xoopsDB->fetchArray($result);
         return $data;
     }
 
@@ -352,26 +353,26 @@ class Club_main
     {
         global $xoopsDB;
         $and_grade = $grade ? "and FIND_IN_SET('$grade', `club_grade`)" : '';
-        $sql = "select * from `" . $xoopsDB->prefix("club_main") . "` where club_year='$club_year' and club_seme='$club_seme' $and_grade";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-        $data_arr = [];
-        $myts = \MyTextSanitizer::getInstance();
+        $sql       = "select * from `" . $xoopsDB->prefix("club_main") . "` where club_year='$club_year' and club_seme='$club_seme' $and_grade";
+        $result    = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $data_arr  = [];
+        $myts      = \MyTextSanitizer::getInstance();
         while ($all = $xoopsDB->fetchArray($result)) {
             if ($filter) {
-                $all['club_id'] = (int) $all['club_id'];
-                $all['club_year'] = $myts->htmlSpecialChars($all['club_year']);
-                $all['club_seme'] = $myts->htmlSpecialChars($all['club_seme']);
-                $all['club_title'] = $myts->htmlSpecialChars($all['club_title']);
-                $all['club_num'] = $myts->htmlSpecialChars($all['club_num']);
-                $all['club_tea_name'] = $myts->htmlSpecialChars($all['club_tea_name']);
-                $all['club_tea_uid'] = (int) $all['club_tea_uid'];
-                $all['club_desc'] = $myts->displayTarea($all['club_desc'], 1, 1, 0, 1, 0);
-                $all['club_place'] = $myts->htmlSpecialChars($all['club_place']);
-                $all['club_note'] = $myts->displayTarea($all['club_note'], 0, 1, 0, 1, 1);
-                $all['club_grade'] = explode(',', $all['club_grade']);
-                $all['club_grade_txt'] = implode('、', $all['club_grade']);
+                $all['club_id']        = (int) $all['club_id'];
+                $all['club_year']      = $myts->htmlSpecialChars($all['club_year']);
+                $all['club_seme']      = $myts->htmlSpecialChars($all['club_seme']);
+                $all['club_title']     = $myts->htmlSpecialChars($all['club_title']);
+                $all['club_num']       = $myts->htmlSpecialChars($all['club_num']);
+                $all['club_tea_name']  = $myts->htmlSpecialChars($all['club_tea_name']);
+                $all['club_tea_uid']   = (int) $all['club_tea_uid'];
+                $all['club_desc']      = $myts->displayTarea($all['club_desc'], 1, 1, 0, 1, 0);
+                $all['club_place']     = $myts->htmlSpecialChars($all['club_place']);
+                $all['club_note']      = $myts->displayTarea($all['club_note'], 0, 1, 0, 1, 1);
+                $all['club_grade']     = explode(',', $all['club_grade']);
+                $all['club_grade_txt'] = implode('、', (array) $all['club_grade']);
             }
-            $club_id = $all['club_id'];
+            $club_id            = $all['club_id'];
             $data_arr[$club_id] = $all;
         }
 
@@ -382,11 +383,11 @@ class Club_main
     public static function get_clubs($year, $seme, $grade = '')
     {
         global $xoopsDB;
-        $club_arr = [];
+        $club_arr  = [];
         $and_grade = $grade ? "and FIND_IN_SET('$grade', `club_grade`)" : '';
-        $sql = "select club_id from `" . $xoopsDB->prefix("club_main") . "` where `club_year`='$year' and `club_seme`='$seme' $and_grade order by rand()";
-        $club_arr = [];
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql       = "select club_id from `" . $xoopsDB->prefix("club_main") . "` where `club_year`='$year' and `club_seme`='$seme' $and_grade order by rand()";
+        $club_arr  = [];
+        $result    = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         while (list($club_id) = $xoopsDB->fetchRow($result)) {
             $club_arr[$club_id] = $club_id;
         }
@@ -398,11 +399,11 @@ class Club_main
     {
         global $xoopsDB;
         $club_arr = [];
-        $sql = "select club_year,club_seme,count(*) from `" . $xoopsDB->prefix("club_main") . "` group by `club_year`, `club_seme`";
-        $ys_arr = [];
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql      = "select club_year,club_seme,count(*) from `" . $xoopsDB->prefix("club_main") . "` group by `club_year`, `club_seme`";
+        $ys_arr   = [];
+        $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         while (list($club_year, $club_seme, $count) = $xoopsDB->fetchRow($result)) {
-            $key = "{$club_year}-{$club_seme}";
+            $key          = "{$club_year}-{$club_seme}";
             $ys_arr[$key] = $count;
         }
         return $ys_arr;

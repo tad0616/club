@@ -1,10 +1,14 @@
 <?php
 require_once __DIR__ . '/header.php';
 
-$sort = 1;
-foreach ($_POST['tr'] as $club_id) {
-    $sql = "update `" . $xoopsDB->prefix("club_main") . "` set ``='{$sort}' where `club_id`='{$club_id}'";
-    $xoopsDB->queryF($sql) or die(_TAD_SORT_FAIL . " (" . date("Y-m-d H:i:s") . ")");
-    $sort++;
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    http_response_code(405);
+    exit;
+}
+\XoopsModules\Tadtools\Utility::xoops_security_check();
+\XoopsModules\Club\Tools::chk_club_power(__FILE__, __LINE__, 'update');
+if (!isset($_POST['tr']) || !is_array($_POST['tr'])) {
+    http_response_code(400);
+    exit;
 }
 echo _TAD_SORTED . " (" . date("Y-m-d H:i:s") . ")";

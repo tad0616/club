@@ -25,13 +25,12 @@ PRIMARY KEY  (`apply_id`,`club_id`,`choice_sort`)
 
 CREATE TABLE `club_data_center` (
   `mid` mediumint(9) unsigned NOT NULL AUTO_INCREMENT COMMENT '模組編號',
-  `col_name` varchar(100) NOT NULL default '' COMMENT '欄位名稱',
+  `col_name` varchar(50) NOT NULL default '' COMMENT '欄位名稱',
   `col_sn` varchar(100) NOT NULL default '' COMMENT '欄位編號',
-  `data_name` varchar(100) NOT NULL default '' COMMENT '資料名稱',
+  `data_name` varchar(50) NOT NULL default '' COMMENT '資料名稱',
   `data_value` text NOT NULL COMMENT '儲存值',
   `data_sort` mediumint(9) unsigned NOT NULL default 0 COMMENT '排序',
-  `col_id` varchar(100) NOT NULL COMMENT '辨識字串',
-`sort` mediumint(9) unsigned COMMENT '顯示順序',
+  `col_id` varchar(50) NOT NULL COMMENT '辨識字串',
   `update_time` datetime NOT NULL COMMENT '更新時間',
   PRIMARY KEY (`mid`,`col_name`,`col_sn`,`data_name`,`data_sort`)
 ) ENGINE=MyISAM;
@@ -47,6 +46,6 @@ CREATE TABLE `club_main` (
   `club_desc` text COMMENT '課程說明',
   `club_place` varchar(255) default '' COMMENT '上課地點',
   `club_note` text COMMENT '備註',
-  `club_grade` set('1','2','3','4','5','6','7','8','9') NOT NULL DEFAULT '7,8',
+  `club_grade` set('1','2','3','4','5','6','7','8','9','10','11','12') NOT NULL DEFAULT '7,8',
 PRIMARY KEY  (`club_id`)
 ) ENGINE=MyISAM;

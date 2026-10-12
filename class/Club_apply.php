@@ -150,7 +150,7 @@ class Club_apply
         $stu_id = (int) $stu_id;
         Tools::chk_apply_power(__FILE__, __LINE__, 'store', $stu_id);
 
-        $stu_name = !empty($stu_name) ? $stu_name : $myts->addSlashes($xoopsUser->name());
+        $stu_name = !empty($stu_name) ? $stu_name : addslashes($xoopsUser->name());
         $stu_grade = !empty($stu_grade) ? $stu_grade : (int) $xoopsUser->user_from();
         // if ($stu_grade >= 7) {
         //     $stu_grade -= 6;
@@ -257,11 +257,11 @@ class Club_apply
         $stu_id = (int) $_POST['stu_id'];
         Tools::chk_apply_power(__FILE__, __LINE__, 'update', $stu_id);
 
-        $stu_name = $myts->addSlashes($_POST['stu_name']);
+        $stu_name = addslashes($_POST['stu_name']);
         $stu_grade = (int) $_POST['stu_grade'];
         $stu_class = (int) $_POST['stu_class'];
         $stu_seat_no = (int) $_POST['stu_seat_no'];
-        $stu_no = $myts->addSlashes($_POST['stu_no']);
+        $stu_no = addslashes($_POST['stu_no']);
         $apply_year = (int) $_POST['apply_year'];
         $apply_seme = (int) $_POST['apply_seme'];
         //取得使用者編號
@@ -290,11 +290,15 @@ class Club_apply
     public static function destroy($apply_id = '')
     {
         global $xoopsDB;
-        Tools::chk_apply_power(__FILE__, __LINE__, 'destroy', $stu_id);
+        Utility::xoops_security_check();
+        $apply_id = (int) $apply_id;
 
-        if (empty($apply_id)) {
+        if ($apply_id <= 0) {
             return;
         }
+        $apply = self::get($apply_id);
+        if (empty($apply)) return;
+        Tools::chk_apply_power(__FILE__, __LINE__, 'destroy', $apply['stu_id']);
 
         $sql = "delete from `" . $xoopsDB->prefix("club_apply") . "`
         where `apply_id` = '{$apply_id}'";
@@ -342,6 +346,10 @@ class Club_apply
     {
 
         global $xoopsDB, $xoopsTpl;
+        Tools::chk_club_power(__FILE__, __LINE__, 'search_stu');
+        $key = addslashes((string) $key);
+        $year = (int) $year;
+        $seme = (int) $seme;
         $sql = "select * from `" . $xoopsDB->prefix("club_apply") . "`
             where (`stu_name` like '%{$key}%' or `stu_no` = '{$key}') and apply_year='{$year}' and apply_seme='{$seme}'";
 
