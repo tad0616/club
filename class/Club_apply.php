@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Club;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Club\Tools;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert;
@@ -31,6 +33,7 @@ class Club_apply
     {
         global $xoopsDB, $xoopsTpl;
         Tools::chk_apply_power(__FILE__, __LINE__, 'index', $stu_id);
+        $stu_id = (int) $stu_id;
 
         $myts = \MyTextSanitizer::getInstance();
 
@@ -72,10 +75,11 @@ class Club_apply
 
         //刪除確認的JS
         $SweetAlert = new SweetAlert();
+        $self = basename($_SERVER['SCRIPT_NAME']);
         $SweetAlert->render('club_apply_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=club_apply_destroy&apply_id=", "apply_id");
+            "{$self}?op=club_apply_destroy&XOOPS_TOKEN_REQUEST=" . Tools::get_url_token() . "&apply_id=", "apply_id");
 
-        $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
+        $xoopsTpl->assign('action', $self);
         $xoopsTpl->assign('all_club_apply', $all_club_apply);
     }
 
@@ -136,7 +140,7 @@ class Club_apply
         $token = new \XoopsFormHiddenToken();
         $token_form = $token->render();
         $xoopsTpl->assign("token_form", $token_form);
-        $xoopsTpl->assign('action', $_SERVER["PHP_SELF"]);
+        $xoopsTpl->assign('action', basename($_SERVER['SCRIPT_NAME']));
         $xoopsTpl->assign('next_op', $op);
     }
 
@@ -150,19 +154,19 @@ class Club_apply
         $stu_id = (int) $stu_id;
         Tools::chk_apply_power(__FILE__, __LINE__, 'store', $stu_id);
 
-        $stu_name = !empty($stu_name) ? $stu_name : addslashes($xoopsUser->name());
-        $stu_grade = !empty($stu_grade) ? $stu_grade : (int) $xoopsUser->user_from();
+        // 所有值一律在此處轉型或跳脫（含由資料庫讀出再傳入的值）
+        $stu_name = addslashes((string) (!empty($stu_name) ? $stu_name : ($xoopsUser ? $xoopsUser->name() : '')));
+        $stu_grade = (int) (!empty($stu_grade) ? $stu_grade : ($xoopsUser ? $xoopsUser->user_from() : 0));
         // if ($stu_grade >= 7) {
         //     $stu_grade -= 6;
         // }
-        $stu_class = !empty($stu_class) ? $stu_class : (int) $xoopsUser->user_sig();
-        $stu_seat_no = !empty($stu_seat_no) ? $stu_seat_no : (int) $_SESSION['stu_seat_no'];
-        $stu_no = !empty($stu_no) ? $stu_no : (int) $_SESSION['stu_no'];
+        $stu_class = (int) (!empty($stu_class) ? $stu_class : ($xoopsUser ? $xoopsUser->user_sig() : 0));
+        $stu_seat_no = (int) (!empty($stu_seat_no) ? $stu_seat_no : ($_SESSION['stu_seat_no'] ?? 0));
+        $stu_no = addslashes((string) (!empty($stu_no) ? $stu_no : ($_SESSION['stu_no'] ?? '')));
         $apply_year = (int) $apply_year;
         $apply_seme = (int) $apply_seme;
         //取得使用者編號
-        $stu_uid = ($xoopsUser) ? $xoopsUser->uid() : 0;
-        $stu_uid = !empty($_POST['stu_uid']) ? (int) $_POST['stu_uid'] : $stu_uid;
+        $stu_uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
         $apply_time = date("Y-m-d H:i:s", xoops_getUserTimestamp(time()));
 
         $sql = "insert into `" . $xoopsDB->prefix("club_apply") . "` (
@@ -207,6 +211,9 @@ class Club_apply
 
         $apply_id = (int) $apply_id;
         $all = self::get($apply_id);
+        if (empty($all)) {
+            return;
+        }
         Tools::chk_apply_power(__FILE__, __LINE__, 'show', $all['stu_id']);
 
         $myts = \MyTextSanitizer::getInstance();
@@ -238,9 +245,10 @@ class Club_apply
         $xoopsTpl->assign('stu_uid_name', $stu_uid_name);
 
         $SweetAlert = new SweetAlert();
-        $SweetAlert->render('club_apply_destroy_func', "{$_SERVER['PHP_SELF']}?op=club_apply_destroy&apply_id=", "apply_id");
+        $self = basename($_SERVER['SCRIPT_NAME']);
+        $SweetAlert->render('club_apply_destroy_func', "{$self}?op=club_apply_destroy&XOOPS_TOKEN_REQUEST=" . Tools::get_url_token() . "&apply_id=", "apply_id");
 
-        $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
+        $xoopsTpl->assign('action', $self);
     }
 
     //更新club_apply某一筆資料
@@ -265,8 +273,7 @@ class Club_apply
         $apply_year = (int) $_POST['apply_year'];
         $apply_seme = (int) $_POST['apply_seme'];
         //取得使用者編號
-        $stu_uid = ($xoopsUser) ? $xoopsUser->uid() : 0;
-        $stu_uid = !empty($_POST['stu_uid']) ? (int) $_POST['stu_uid'] : $stu_uid;
+        $stu_uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
         $apply_time = date("Y-m-d H:i:s", xoops_getUserTimestamp(time()));
 
         $sql = "update `" . $xoopsDB->prefix("club_apply") . "` set
@@ -311,7 +318,14 @@ class Club_apply
     {
         global $xoopsDB;
 
+        $apply_id   = (int) $apply_id;
+        $stu_id     = (int) $stu_id;
+        $apply_year = (int) $apply_year;
+        $apply_seme = (int) $apply_seme;
         if (empty($apply_id) and empty($stu_id)) {
+            return;
+        }
+        if (empty($apply_id) and (empty($apply_year) or empty($apply_seme))) {
             return;
         }
 
@@ -331,6 +345,8 @@ class Club_apply
     public static function get_all($apply_year, $apply_seme)
     {
         global $xoopsDB;
+        $apply_year = (int) $apply_year;
+        $apply_seme = (int) $apply_seme;
         $sql = "select * from `" . $xoopsDB->prefix("club_apply") . "` where apply_year='{$apply_year}' and apply_seme='{$apply_seme}'";
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data_arr = [];
@@ -347,11 +363,14 @@ class Club_apply
 
         global $xoopsDB, $xoopsTpl;
         Tools::chk_club_power(__FILE__, __LINE__, 'search_stu');
-        $key = addslashes((string) $key);
+        $key = (string) $key;
+        // LIKE 的萬用字元也一併跳脫
+        $key_sql = addslashes($key);
+        $key_like = addcslashes($key_sql, '%_');
         $year = (int) $year;
         $seme = (int) $seme;
         $sql = "select * from `" . $xoopsDB->prefix("club_apply") . "`
-            where (`stu_name` like '%{$key}%' or `stu_no` = '{$key}') and apply_year='{$year}' and apply_seme='{$seme}'";
+            where (`stu_name` like '%{$key_like}%' or `stu_no` = '{$key_sql}') and apply_year='{$year}' and apply_seme='{$seme}'";
 
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $all_stu = [];
@@ -360,7 +379,8 @@ class Club_apply
         }
 
         if (\sizeof($all_stu) == 1) {
-            \header("location: index.php?mode=apply_by_officer&stu_id={$all_stu[0]['stu_id']}");
+            $one_stu_id = (int) $all_stu[0]['stu_id'];
+            \header("location: index.php?mode=apply_by_officer&stu_id={$one_stu_id}");
             exit;
         }
 

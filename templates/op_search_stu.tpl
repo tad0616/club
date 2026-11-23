@@ -1,4 +1,4 @@
-<h2 class="my">搜尋「<{$key|default:''}>」結果</h2>
+<h2 class="my">搜尋「<{$key|default:''|escape}>」結果</h2>
 
 <{if 'search_stu'|have_club_power}>
     <div class="row" style="margin:10px auto;">
@@ -8,7 +8,7 @@
                     <div class="input-group-prepend input-group-addon">
                         <span class="input-group-text">搜尋學生：</span>
                     </div>
-                    <input type="text" name="key" value="<{$key|default:''}>" class="form-control" placeholder="姓名或學號">
+                    <input type="text" name="key" value="<{$key|default:''|escape}>" class="form-control" placeholder="姓名或學號">
                     <div class="input-group-append input-group-btn">
                         <input type="hidden" name="year" value="<{$year|default:''}>">
                         <input type="hidden" name="seme" value="<{$seme|default:''}>">
@@ -33,12 +33,12 @@
     </tr>
     <{foreach from=$all_stu item=stu}>
         <tr>
-            <td><{$stu.stu_grade}>-<{$stu.stu_class}></td>
-            <td><{$stu.stu_grade}>-<{$stu.stu_class}></td>
-            <td><{$stu.stu_seat_no}></td>
-            <td><a href="index.php?mode=apply_by_officer&stu_id=<{$stu.stu_id}>"><{$stu.stu_name}></a></td>
-            <td><a href="index.php?mode=apply_by_officer&stu_id=<{$stu.stu_id}>"><{$stu.stu_no}></a></td>
-            <td><{$stu.apply_time}></td>
+            <td><{$stu.stu_grade|escape}>-<{$stu.stu_class|escape}></td>
+            <td><{$stu.stu_grade|escape}>-<{$stu.stu_class|escape}></td>
+            <td><{$stu.stu_seat_no|escape}></td>
+            <td><a href="index.php?mode=apply_by_officer&stu_id=<{$stu.stu_id|escape}>"><{$stu.stu_name|escape}></a></td>
+            <td><a href="index.php?mode=apply_by_officer&stu_id=<{$stu.stu_id|escape}>"><{$stu.stu_no|escape}></a></td>
+            <td><{$stu.apply_time|escape}></td>
         </tr>
     <{/foreach}>
 </table>

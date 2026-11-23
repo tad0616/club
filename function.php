@@ -1,4 +1,5 @@
 <?php
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 use XoopsModules\Club\Tools;
 use XoopsModules\Tadtools\Utility;
 /**

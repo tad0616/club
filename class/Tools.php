@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Club;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Club\Club_choice;
 use XoopsModules\Tadtools\TadDataCenter;
 use XoopsModules\Tadtools\Utility;
@@ -28,6 +30,24 @@ use XoopsModules\Tadtools\Utility;
  */
 class Tools
 {
+    // 同一次請求共用的 GET token
+    private static $url_token = null;
+
+    // 取得可放在網址上的 token（搭配 XOOPS_TOKEN_REQUEST 參數）
+    public static function get_url_token()
+    {
+        if (null === self::$url_token) {
+            self::$url_token = $GLOBALS['xoopsSecurity']->createToken();
+        }
+        return self::$url_token;
+    }
+
+    // 權限不足時導回的安全網址（不使用 HTTP_REFERER，避免開放式重新導向）
+    private static function deny_redirect($file, $line)
+    {
+        $file = basename((string) $file);
+        redirect_header(XOOPS_URL . '/modules/club/index.php', 3, _TAD_PERMISSION_DENIED . "<div>{$file}:{$line}</div>");
+    }
 
     // 取得目前學年學期
     public static function get_club_ym()
@@ -108,9 +128,10 @@ class Tools
     public static function get_school_year_stus_id($school_year, $grade_arr = [])
     {
         global $xoopsDB;
-        $stus      = [];
-        $grade_all = implode(',', (array) $grade_arr);
-        $and_grade = empty($grade_all) ? '' : "and stu_grade in ($grade_all)";
+        $stus        = [];
+        $school_year = (int) $school_year;
+        $grade_all   = implode(',', array_filter(array_map('intval', (array) $grade_arr)));
+        $and_grade   = empty($grade_all) ? '' : "and stu_grade in ($grade_all)";
         $sql       = "select `stu_id` from `" . $xoopsDB->prefix("scs_general") . "` where school_year='{$school_year}' $and_grade";
         $result    = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         while (list($stu_id) = $xoopsDB->fetchRow($result)) {
@@ -123,7 +144,9 @@ class Tools
     public static function get_stu($stu_id, $school_year)
     {
         global $xoopsDB;
-        $sql = "select a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`
+        $stu_id      = (int) $stu_id;
+        $school_year = (int) $school_year;
+        $sql ="select a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`
             from `" . $xoopsDB->prefix("scs_general") . "` as a
             join `" . $xoopsDB->prefix("scs_students") . "` as b on a.`stu_id`=b.`stu_id`
             where a.`stu_id`='{$stu_id}' and a.`school_year`='{$school_year}'";
@@ -136,7 +159,8 @@ class Tools
     public static function get_stus($school_year)
     {
         global $xoopsDB;
-        $stu_arr = [];
+        $stu_arr     = [];
+        $school_year = (int) $school_year;
         $sql     = "select a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`, e.`club_title`, e.`club_year`, e.`club_seme`
             from `" . $xoopsDB->prefix("scs_general") . "` as a
             join `" . $xoopsDB->prefix("scs_students") . "` as b on a.`stu_id`=b.`stu_id`
@@ -163,6 +187,7 @@ class Tools
             if (empty($uid)) {
                 $uid = $xoopsUser->uid();
             }
+            $uid = (int) $uid;
             $sql = "select `col_sn`,`data_name` from `" . $xoopsDB->prefix("club_data_center") . "`
             where `col_name`='club_setup' and `data_value`='{$uid}' and `data_name`='officer' order by col_sn desc";
             $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -199,7 +224,7 @@ class Tools
             case 'download':
             case 'destroy':
             case 'search_stu':
-                if ($_SESSION['club_adm'] or $_SESSION['officer']) {
+                if (!empty($_SESSION['club_adm']) or !empty($_SESSION['officer'])) {
                     return true;
                 }
 
@@ -209,8 +234,7 @@ class Tools
         if ($mode == 'return') {
             return false;
         } else {
-            $file = \addslashes($file);
-            redirect_header($_SERVER['HTTP_REFERER'], 3, _TAD_PERMISSION_DENIED . "<div>$file:$line</div>");
+            self::deny_redirect($file, $line);
         }
 
     }
@@ -223,26 +247,26 @@ class Tools
             // 觀看學生的選填列表
             case 'index':
             case 'show':
-                if ($_SESSION['club_adm'] or $_SESSION['officer']) {
+                if (!empty($_SESSION['club_adm']) or !empty($_SESSION['officer'])) {
                     return true;
-                } elseif ($_SESSION['stu_id'] and $_SESSION['stu_id'] == $stu_id) {
+                } elseif (!empty($_SESSION['stu_id']) and (int) $_SESSION['stu_id'] === (int) $stu_id) {
                     return true;
                 }
                 break;
 
             case 'create':
             case 'store':
-                if ($_SESSION['club_adm'] or $_SESSION['officer']) {
+                if (!empty($_SESSION['club_adm']) or !empty($_SESSION['officer'])) {
                     return true;
-                } elseif ($_SESSION['stu_id'] and $_SESSION['stu_id'] == $stu_id) {
+                } elseif (!empty($_SESSION['stu_id']) and (int) $_SESSION['stu_id'] === (int) $stu_id) {
                     return true;
                 }
                 break;
 
             case 'update':
-                if ($_SESSION['club_adm'] or $_SESSION['officer']) {
+                if (!empty($_SESSION['club_adm']) or !empty($_SESSION['officer'])) {
                     return true;
-                } elseif ($_SESSION['stu_id'] and $_SESSION['stu_id'] == $stu_id) {
+                } elseif (!empty($_SESSION['stu_id']) and (int) $_SESSION['stu_id'] === (int) $stu_id) {
                     return true;
                 }
                 break;
@@ -250,13 +274,13 @@ class Tools
             // 下載評分表
             case 'import':
             case 'download':
-                if ($_SESSION['club_adm'] or $_SESSION['officer']) {
+                if (!empty($_SESSION['club_adm']) or !empty($_SESSION['officer'])) {
                     return true;
                 }
                 break;
 
             case 'destroy':
-                if ($_SESSION['club_adm'] or $_SESSION['officer']) {
+                if (!empty($_SESSION['club_adm']) or !empty($_SESSION['officer'])) {
                     return true;
                 }
                 break;
@@ -266,8 +290,7 @@ class Tools
         if ($mode == 'return') {
             return false;
         } else {
-            $file = \addslashes($file);
-            redirect_header($_SERVER['HTTP_REFERER'], 3, _TAD_PERMISSION_DENIED . "<div>$file:$line</div>");
+            self::deny_redirect($file, $line);
         }
 
     }
@@ -280,15 +303,19 @@ class Tools
         $club_seme     = self::get_club_seme();
         $TadDataCenter->set_col('club_setup', "{$club_year}-{$club_seme}");
         $setup = $TadDataCenter->getData();
-        $xoopsTpl->assign('setup', $setup);
+        if (is_object($xoopsTpl)) {
+            $xoopsTpl->assign('setup', $setup);
+        }
         $now   = time();
-        $start = strtotime($setup['stu_start_sign'][0]);
-        $stop  = strtotime($setup['stu_stop_sign'][0]);
+        $start = strtotime((string) ($setup['stu_start_sign'][0] ?? ''));
+        $stop  = strtotime((string) ($setup['stu_stop_sign'][0] ?? ''));
         if (empty($start) or empty($stop)) {
             return false;
         }
         $edit_able = ($now >= $start and $now <= $stop) ? true : false;
-        $xoopsTpl->assign('stu_edit_able', $edit_able);
+        if (is_object($xoopsTpl)) {
+            $xoopsTpl->assign('stu_edit_able', $edit_able);
+        }
         return $edit_able;
     }
 
@@ -298,9 +325,12 @@ class Tools
         global $xoopsDB;
         $arr   = $where_condition   = [];
         $where = "";
+        $table = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $table);
+        $col   = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $col);
         if ($condition) {
             foreach ($condition as $k => $v) {
-                $where_condition[] = "`{$k}`='{$v}'";
+                $k                 = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $k);
+                $where_condition[] = "`{$k}`=" . $xoopsDB->quoteString((string) $v);
             }
             $where = "where " . implode(' and ', $where_condition);
         }
@@ -338,12 +368,26 @@ class Tools
     {
         global $xoopsDB;
 
-        self::chk_club_power(__FILE__, __LINE__, 'import');
+        self::chk_apply_power(__FILE__, __LINE__, 'import');
 
-        $club_id = (int) $club_id;
+        $club_id  = (int) $club_id;
+        $back_url = XOOPS_URL . "/modules/club/index.php?club_id={$club_id}";
         if ($club_id <= 0 || empty($_FILES['scorefile']) || $_FILES['scorefile']['error'] !== UPLOAD_ERR_OK
             || !is_uploaded_file($_FILES['scorefile']['tmp_name'])) {
-            throw new \InvalidArgumentException('Invalid score upload.');
+            redirect_header($back_url, 3, '請選擇要匯入的成績檔（xlsx）');
+        }
+
+        // 檢查副檔名與 MIME（xlsx 實際為 zip 格式）
+        $ext = strtolower(pathinfo((string) $_FILES['scorefile']['name'], PATHINFO_EXTENSION));
+        $mime = '';
+        if (function_exists('finfo_open')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $mime  = (string) finfo_file($finfo, $_FILES['scorefile']['tmp_name']);
+            finfo_close($finfo);
+        }
+        $allow_mime = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'];
+        if ('xlsx' !== $ext || ('' !== $mime && !in_array($mime, $allow_mime, true))) {
+            redirect_header($back_url, 3, '成績檔格式錯誤，僅接受 xlsx 檔');
         }
         $inputFileName = $_FILES['scorefile']['tmp_name'];
         $club_stu_arr  = Club_choice::choice_result_ok($club_id);
@@ -372,7 +416,7 @@ class Tools
             $club_score = (int) $club_score;
 
             //寫入資料庫
-            $sql = "update `" . $xoopsDB->prefix("club_choice") . "` set club_score='$club_score' where apply_id='{$stu_apply_id[$stu_no]}' and club_id='{$club_id}' and choice_result='正取'";
+            $sql = "update `" . $xoopsDB->prefix("club_choice") . "` set club_score='$club_score' where apply_id='{$apply_id}' and club_id='{$club_id}' and choice_result='正取'";
             $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         }
     }

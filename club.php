@@ -30,6 +30,13 @@ require_once XOOPS_ROOT_PATH . '/header.php';
 /*-----------變數過濾----------*/
 $op      = Request::getString('op');
 $club_id = Request::getInt('club_id');
+$year    = \XoopsModules\Club\Tools::get_club_year();
+$seme    = \XoopsModules\Club\Tools::get_club_seme();
+
+// 刪除動作需檢查 token
+if ('club_main_destroy' === $op) {
+    Utility::xoops_security_check(__FILE__, __LINE__, 'club.php');
+}
 
 /*-----------執行動作判斷區----------*/
 switch ($op) {
@@ -37,13 +44,13 @@ switch ($op) {
     //新增資料
     case 'club_main_store':
         $club_id = Club_main::store();
-        header("location: {$_SERVER['PHP_SELF']}?club_id=$club_id");
+        header("location: club.php?club_id=$club_id");
         exit;
 
     //更新資料
     case 'club_main_update':
         Club_main::update($club_id);
-        header("location: {$_SERVER['PHP_SELF']}?club_id=$club_id");
+        header("location: club.php?club_id=$club_id");
         exit;
 
     //新增用表單
@@ -60,12 +67,12 @@ switch ($op) {
     //刪除資料
     case 'club_main_destroy':
         Club_main::destroy($club_id);
-        header("location: {$_SERVER['PHP_SELF']}");
+        header("location: club.php");
         exit;
 
     //列出所資料
     case 'club_main_index':
-        Club_main::index();
+        Club_main::index($year, $seme);
         break;
 
     //顯示某筆資料
@@ -76,7 +83,7 @@ switch ($op) {
     //預設動作
     default:
         if (empty($club_id)) {
-            Club_main::index();
+            Club_main::index($year, $seme);
             $op = 'club_main_index';
         } else {
             Club_main::show($club_id);
@@ -88,5 +95,7 @@ switch ($op) {
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('now_op', $op);
+// 供 GET 連結使用的 token
+$xoopsTpl->assign('xoops_token', \XoopsModules\Club\Tools::get_url_token());
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/club/css/module.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';

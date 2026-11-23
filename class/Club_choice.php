@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Club;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Club\Club_apply;
 use XoopsModules\Club\Club_main;
 use XoopsModules\Club\Tools;
@@ -36,10 +38,13 @@ class Club_choice
         $stu_can_apply_grade     = explode(';', str_replace([' ', '；'], ['', ';'], $xoopsModuleConfig['stu_can_apply_grade']));
         $stu_can_apply_grade_txt = implode('、', (array) $stu_can_apply_grade);
 
-        $stu_id = (empty($stu_id) or !empty($_SESSION['stu_id'])) ? $_SESSION['stu_id'] : $stu_id;
+        $stu_id = (empty($stu_id) or !empty($_SESSION['stu_id'])) ? ($_SESSION['stu_id'] ?? 0) : $stu_id;
+        $stu_id = (int) $stu_id;
+        // 只有管理員、承辦人或學生本人可以觀看
+        Tools::chk_apply_power(__FILE__, __LINE__, 'index', $stu_id);
         $stu    = Tools::get_stu($stu_id, $year);
 
-        if (!\in_array($stu['stu_grade'], $stu_can_apply_grade)) {
+        if (empty($stu) || !\in_array($stu['stu_grade'], $stu_can_apply_grade)) {
             redirect_header('index.php', 3, "僅開放 $stu_can_apply_grade_txt 選填志願");
         }
 
@@ -111,19 +116,18 @@ class Club_choice
 
             $club_choice[$club_id] = $all;
         }
-        Utility::test($club_choice, 'club_choice', 'dd');
         $xoopsTpl->assign('club_choice', $club_choice);
 
         $choice1 = self::get_sort_count($year, $seme, $stu['stu_grade'], 1);
-        Utility::test($choice1, 'choice1', 'dd');
         $xoopsTpl->assign('choice1', $choice1);
 
         //刪除確認的JS
         $SweetAlert = new SweetAlert();
+        $self = basename($_SERVER['SCRIPT_NAME']);
         $SweetAlert->render('club_choice_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=club_choice_destroy&apply_id=", "apply_id");
+            "{$self}?op=club_choice_destroy&XOOPS_TOKEN_REQUEST=" . Tools::get_url_token() . "&apply_id=", "apply_id");
 
-        $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
+        $xoopsTpl->assign('action', $self);
         Utility::get_jquery(true);
     }
 
@@ -197,10 +201,12 @@ class Club_choice
     {
         global $xoopsDB;
 
+        $apply_id = (int) $apply_id;
         if (empty($apply_id)) {
             return;
         }
 
+        $data = [];
         $sql = "select * from `" . $xoopsDB->prefix("club_choice") . "`
         where `apply_id` = '{$apply_id}' order by choice_sort, rand()";
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -215,6 +221,7 @@ class Club_choice
     public static function get_all($apply_id)
     {
         global $xoopsDB;
+        $apply_id = (int) $apply_id;
         $sql      = "select * from `" . $xoopsDB->prefix("club_choice") . "` where apply_id='$apply_id' order by choice_sort";
         $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data_arr = [];
@@ -228,13 +235,16 @@ class Club_choice
     public static function get_sort_count($year, $seme, $grade = '', $sort = 1)
     {
         global $xoopsDB;
+        $year      = (int) $year;
+        $seme      = (int) $seme;
+        $grade     = (int) $grade;
+        $sort      = (int) $sort;
         $and_grade = $grade ? "and FIND_IN_SET('{$grade}', c.club_grade)" : '';
         $sql       = "select b.club_id, count(*) as n from `" . $xoopsDB->prefix("club_apply") . "` as a
         join `" . $xoopsDB->prefix("club_choice") . "` as b on a.apply_id = b.apply_id
         join `" . $xoopsDB->prefix("club_main") . "` as c on b.club_id = c.club_id
         where a.apply_year='$year' and a.apply_seme='$seme' and b.choice_sort='$sort' $and_grade
         group by b.club_id";
-        Utility::test($sql, 'sql2', 'die');
         $result   = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data_arr = [];
         while (list($club_id, $count) = $xoopsDB->fetchRow($result)) {
@@ -247,6 +257,9 @@ class Club_choice
     public static function get_ok_num($year, $seme)
     {
         global $xoopsDB;
+        $year     = (int) $year;
+        $seme     = (int) $seme;
+        $data_arr = [];
         $sql = "select club_id, count(*) from `" . $xoopsDB->prefix("club_choice") . "`
         where choice_result='正取' and club_id in(select club_id from `" . $xoopsDB->prefix("club_main") . "` where club_year='$year' and club_seme='$seme') group by club_id";
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -260,6 +273,8 @@ class Club_choice
     public static function get_sort_stu($club_id, $sort = 1)
     {
         global $xoopsDB;
+        $club_id = (int) $club_id;
+        $sort    = (int) $sort;
         $sql = "select a.*, b.choice_result, b.choice_sort from `" . $xoopsDB->prefix("club_apply") . "` as a
         join `" . $xoopsDB->prefix("club_choice") . "` as b on a.apply_id = b.apply_id
         where b.club_id='$club_id' and b.choice_sort='$sort' order by rand()";
@@ -280,6 +295,8 @@ class Club_choice
     public static function get_chosen_stu($year, $seme)
     {
         global $xoopsDB;
+        $year = (int) $year;
+        $seme = (int) $seme;
         $sql = "select a.stu_id from `" . $xoopsDB->prefix("club_apply") . "` as a
         join `" . $xoopsDB->prefix("club_choice") . "` as b on a.apply_id = b.apply_id
         where a.apply_year='$year' and a.apply_seme='$seme' and b.choice_sort!=0
@@ -296,6 +313,8 @@ class Club_choice
     public static function not_chosen_yet($year, $seme, $only_stu_id = false)
     {
         global $xoopsTpl, $xoopsModuleConfig;
+        // 學生名單僅限管理員與承辦人
+        Tools::chk_club_power(__FILE__, __LINE__, 'update');
         $xoopsTpl->assign('year', $year);
         $xoopsTpl->assign('seme', $seme);
         // 可選填年級
@@ -334,9 +353,15 @@ class Club_choice
     public static function batch_apply($year, $seme, $apply_id = '')
     {
         global $xoopsTpl, $xoopsDB;
+        // 批次亂數選填僅限管理員與承辦人
+        Tools::chk_club_power(__FILE__, __LINE__, 'update');
 
+        $apply_id = (int) $apply_id;
         if ($apply_id) {
-            $apply = club_apply::get($apply_id);
+            $apply = Club_apply::get($apply_id);
+            if (empty($apply)) {
+                return;
+            }
 
             // 找出所有社團
             $club_arr = Club_main::get_clubs($year, $seme, $apply['stu_grade']);
@@ -375,9 +400,15 @@ class Club_choice
     public static function rand_apply($club_arr, $year, $seme, $apply_id = '')
     {
         global $xoopsTpl, $xoopsDB;
+        // 會刪除既有志願，先確認權限
+        Tools::chk_club_power(__FILE__, __LINE__, 'update');
+        $apply_id = (int) $apply_id;
+        if ($apply_id <= 0) {
+            return;
+        }
 
         // 刪除原有申請
-        $sql = "delete from `" . $xoopsDB->prefix("club_choice") . "`
+        $sql ="delete from `" . $xoopsDB->prefix("club_choice") . "`
         where `apply_id` = '{$apply_id}'";
         $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
@@ -394,11 +425,11 @@ class Club_choice
     public static function set_choice_result($apply_id, $club_id, $val = '')
     {
         global $xoopsDB;
-        Utility::xoops_security_check();
+        // token 由 index.php 在動作分派時統一檢查（此函式會在亂數錄取迴圈中重複呼叫）
         $apply_id = (int) $apply_id;
         $club_id = (int) $club_id;
         $val = ($val === '') ? '' : addslashes((string) $val);
-        Tools::chk_apply_power(__FILE__, __LINE__, 'update');
+        Tools::chk_club_power(__FILE__, __LINE__, 'update');
         $get_club_id = self::get_choice_result($apply_id, $val);
         if (!empty($val) and empty($get_club_id)) {
             $sql = "update `" . $xoopsDB->prefix("club_choice") . "` set choice_result='$val' where apply_id='{$apply_id}' and club_id='{$club_id}' and choice_result=''";
@@ -414,6 +445,8 @@ class Club_choice
     {
         global $xoopsDB;
         Tools::chk_apply_power(__FILE__, __LINE__, 'index');
+        $apply_id      = (int) $apply_id;
+        $val           = addslashes((string) $val);
         $sql           = "select club_id from `" . $xoopsDB->prefix("club_choice") . "` where apply_id='{$apply_id}' and choice_result='{$val}'";
         $result        = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         list($club_id) = $xoopsDB->fetchRow($result);
@@ -469,8 +502,9 @@ class Club_choice
     public static function choice_result_ok($club_id, $only_num = false)
     {
         global $xoopsDB;
+        $club_id = (int) $club_id;
         // 先找已經正取的人數
-        $sql = "select a.choice_sort, a.club_score, b.* from `" . $xoopsDB->prefix("club_choice") . "` as a
+        $sql ="select a.choice_sort, a.club_score, b.* from `" . $xoopsDB->prefix("club_choice") . "` as a
         join `" . $xoopsDB->prefix("club_apply") . "` as b on a.apply_id=b.apply_id
         where a.club_id='$club_id' and a.choice_result='正取'";
         $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -497,7 +531,7 @@ class Club_choice
     public static function choice_result_all_random($year, $seme)
     {
         global $xoopsDB;
-        Tools::chk_apply_power(__FILE__, __LINE__, 'update');
+        Tools::chk_club_power(__FILE__, __LINE__, 'update');
         // 找出所有社團
         $clubs     = Club_main::get_all($year, $seme);
         $clubs_num = sizeof($clubs);
@@ -527,10 +561,15 @@ class Club_choice
     public static function choice_result_random($club_id, $choice_sort = 1)
     {
         global $xoopsDB;
-        Tools::chk_apply_power(__FILE__, __LINE__, 'update');
+        Tools::chk_club_power(__FILE__, __LINE__, 'update');
 
+        $club_id     = (int) $club_id;
+        $choice_sort = (int) $choice_sort;
         // 找出錄取人數
         $club = Club_main::get($club_id);
+        if (empty($club)) {
+            return;
+        }
 
         // 先已經錄取的人數
         $ok_num = self::choice_result_ok($club_id, true);

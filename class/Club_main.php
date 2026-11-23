@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Club;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 use XoopsModules\Club\Club_choice;
 use XoopsModules\Club\Tools;
 use XoopsModules\Tadtools\CkEditor;
@@ -37,7 +39,6 @@ class Club_main
 
         // 找出各社團被當作第一志願的人數
         $choice1 = Club_choice::get_sort_count($year, $seme, '', 1);
-        Utility::test($choice1, 'choice1', 'dd');
         $xoopsTpl->assign('choice1', $choice1);
 
         // 找出各社團被正取人數
@@ -71,12 +72,13 @@ class Club_main
         $xoopsTpl->assign('not_chosen_yet_count', $not_chosen_yet_count);
 
         $clubs = self::get_all($year, $seme, '', true);
-        //刪除確認的JS
+        //刪除確認的JS（網址帶 token）
+        $self       = basename($_SERVER['SCRIPT_NAME']);
         $SweetAlert = new SweetAlert();
         $SweetAlert->render('club_main_destroy_func',
-            "{$_SERVER['PHP_SELF']}?op=club_main_destroy&club_id=", "club_id");
+            "{$self}?op=club_main_destroy&XOOPS_TOKEN_REQUEST=" . Tools::get_url_token() . "&club_id=", "club_id");
 
-        $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
+        $xoopsTpl->assign('action', $self);
         $xoopsTpl->assign('clubs', $clubs);
     }
 
@@ -147,7 +149,7 @@ class Club_main
         $token      = new \XoopsFormHiddenToken();
         $token_form = $token->render();
         $xoopsTpl->assign("token_form", $token_form);
-        $xoopsTpl->assign('action', $_SERVER["PHP_SELF"]);
+        $xoopsTpl->assign('action', basename($_SERVER['SCRIPT_NAME']));
         $xoopsTpl->assign('next_op', $op);
 
         $xoopsTpl->assign('stu_can_apply_grade', explode(';', $xoopsModuleConfig['stu_can_apply_grade']));
@@ -162,7 +164,7 @@ class Club_main
         $myts = \MyTextSanitizer::getInstance();
         if (!empty($club)) {
             foreach ($club as $k => $v) {
-                $$k = addslashes($v);
+                $$k = addslashes((string) $v);
             }
         } else {
             //XOOPS表單安全檢查
@@ -224,6 +226,9 @@ class Club_main
 
         $club_id = (int) $club_id;
         $all     = self::get($club_id);
+        if (empty($all)) {
+            return;
+        }
 
         //找出目前當作第一志願的學生
         $choice1_stu_arr = Club_choice::get_sort_stu($club_id, 1);
@@ -264,10 +269,11 @@ class Club_main
 
         $xoopsTpl->assign('club_tea_uid_name', $club_tea_uid_name);
 
+        $self       = basename($_SERVER['SCRIPT_NAME']);
         $SweetAlert = new SweetAlert();
-        $SweetAlert->render('club_main_destroy_func', "{$_SERVER['PHP_SELF']}?op=club_main_destroy&club_id=", "club_id");
+        $SweetAlert->render('club_main_destroy_func', "{$self}?op=club_main_destroy&XOOPS_TOKEN_REQUEST=" . Tools::get_url_token() . "&club_id=", "club_id");
 
-        $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
+        $xoopsTpl->assign('action', $self);
 
         $EasyResponsiveTabs = new EasyResponsiveTabs('#clubTab');
         $EasyResponsiveTabs->rander();
@@ -322,6 +328,7 @@ class Club_main
         global $xoopsDB;
         Tools::chk_club_power(__FILE__, __LINE__, 'destroy');
 
+        $club_id = (int) $club_id;
         if (empty($club_id)) {
             return;
         }
@@ -337,6 +344,7 @@ class Club_main
     {
         global $xoopsDB;
 
+        $club_id = (int) $club_id;
         if (empty($club_id)) {
             return;
         }
@@ -352,6 +360,9 @@ class Club_main
     public static function get_all($club_year = '', $club_seme = '', $grade = '', $filter = false)
     {
         global $xoopsDB;
+        $club_year = (int) $club_year;
+        $club_seme = (int) $club_seme;
+        $grade     = (int) $grade;
         $and_grade = $grade ? "and FIND_IN_SET('$grade', `club_grade`)" : '';
         $sql       = "select * from `" . $xoopsDB->prefix("club_main") . "` where club_year='$club_year' and club_seme='$club_seme' $and_grade";
         $result    = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -384,7 +395,10 @@ class Club_main
     {
         global $xoopsDB;
         $club_arr  = [];
-        $and_grade = $grade ? "and FIND_IN_SET('$grade', `club_grade`)" : '';
+        $year      = (int) $year;
+        $seme      = (int) $seme;
+        $grade     = (int) $grade;
+        $and_grade = $grade ?"and FIND_IN_SET('$grade', `club_grade`)" : '';
         $sql       = "select club_id from `" . $xoopsDB->prefix("club_main") . "` where `club_year`='$year' and `club_seme`='$seme' $and_grade order by rand()";
         $club_arr  = [];
         $result    = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);

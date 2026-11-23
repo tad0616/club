@@ -83,8 +83,8 @@ foreach ($stus as $stu_grade => $stu_grade_arr) {
             $i++;
             $objActSheet->setCellValue("A{$i}", $stu['club_year'])
                 ->setCellValue("B{$i}", $stu['club_seme'])
-                ->setCellValue("C{$i}", $stu['stu_name'])
-                ->setCellValue("D{$i}", $stu['stu_no'])
+                ->setCellValueExplicit("C{$i}", (string) $stu['stu_name'], PHPExcel_Cell_DataType::TYPE_STRING)
+                ->setCellValueExplicit("D{$i}", (string) $stu['stu_no'], PHPExcel_Cell_DataType::TYPE_STRING)
                 ->setCellValue("E{$i}", "{$stu['stu_grade']}-{$stu['stu_class']}")
                 ->setCellValue("F{$i}", $stu['stu_seat_no'])
                 ->setCellValue("G{$i}", $stu['club_title']);
@@ -133,8 +133,8 @@ foreach ($stus as $stu_grade => $stu_grade_arr) {
             $i++;
             $objActSheet->setCellValue("A{$i}", $stu['club_year'])
                 ->setCellValue("B{$i}", $stu['club_seme'])
-                ->setCellValue("C{$i}", $stu['stu_name'])
-                ->setCellValue("D{$i}", $stu['stu_no'])
+                ->setCellValueExplicit("C{$i}", (string) $stu['stu_name'], PHPExcel_Cell_DataType::TYPE_STRING)
+                ->setCellValueExplicit("D{$i}", (string) $stu['stu_no'], PHPExcel_Cell_DataType::TYPE_STRING)
                 ->setCellValue("E{$i}", "{$stu['stu_grade']}-{$stu['stu_class']}")
                 ->setCellValue("F{$i}", $stu['stu_seat_no'])
                 ->setCellValue("G{$i}", $stu['club_title']);

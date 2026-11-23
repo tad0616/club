@@ -3,7 +3,7 @@
 <div class="pull-right float-right bar">
     <a href="index.php" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> 回社團一覽</a>
     <{if 'import'|have_apply_power and $clubs_not_ok_sum!=0}>
-        <a href="index.php?op=choice_result_all_random" class="btn btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"> <i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</a>
+        <a href="index.php?op=choice_result_all_random&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"> <i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</a>
     <{/if}>
 </div>
 <table class="table table-striped table-hover" style="background:white;margin:20px auto;">
@@ -27,7 +27,7 @@
                 </td>
                 <td>
                 <{foreach from=$stu_arr key=stu_seat_no item=stu}>
-                    <a href="index.php?mode=apply_by_officer&stu_id=<{$stu.stu_id}>"><{$stu.stu_name}>(<{$stu_seat_no|default:''}>)</a>
+                    <a href="index.php?mode=apply_by_officer&stu_id=<{$stu.stu_id|escape}>"><{$stu.stu_name|escape}>(<{$stu_seat_no|default:''}>)</a>
                 <{/foreach}>
                 </td>
             </tr>
@@ -38,12 +38,12 @@
 <{if $not_chosen|default:false}>
     無選填志願者：
     <{foreach from=$not_chosen item=stu}>
-    <{$stu.stu_grade}>年<{$stu.stu_class}>班 <{$stu.stu_name}> (<{$stu.stu_seat_no}>) <br>
+    <{$stu.stu_grade|escape}>年<{$stu.stu_class|escape}>班 <{$stu.stu_name|escape}> (<{$stu.stu_seat_no|escape}>) <br>
     <{/foreach}>
 <{/if}>
 <{if $not_data|default:false}>
     查無學生資料者：
     <{foreach from=$not_data item=stu_id}>
-        <{$stu_id|default:''}>
+        <{$stu_id|default:''|escape}>
     <{/foreach}>
 <{/if}>

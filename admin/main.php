@@ -109,7 +109,7 @@ function save_club_officer($club_year, $club_seme, $club, $copy_from_ys = '', $c
 
     $clubs_id = [];
     if (!empty($copy_from_ys)) {
-        list($year, $seme) = explode('-', $copy_from_ys);
+        list($year, $seme) = array_map('intval', explode('-', $copy_from_ys));
         $old_club = Club_main::get_all($year, $seme);
         foreach ($old_club as $club) {
             $club['club_year'] = $club_year;
@@ -138,9 +138,13 @@ function save_club_officer($club_year, $club_seme, $club, $copy_from_ys = '', $c
 /*-----------變數過濾----------*/
 $op = Request::getString('op');
 $club_ys = Request::getString('club_ys', ClubTools::get_club_year() . '-' . ClubTools::get_club_seme());
-list($club_year, $club_seme) = explode('-', $club_ys);
+list($club_year, $club_seme) = array_pad(explode('-', $club_ys), 2, 0);
+$club_year = (int) $club_year;
+$club_seme = (int) $club_seme;
 $club = Request::getArray('club');
 $copy_from_ys = Request::getString('copy_from_ys');
+// 複製來源學年學期只接受「數字-數字」格式
+$copy_from_ys = preg_match('/^\d+-\d+$/', $copy_from_ys) ? $copy_from_ys : '';
 $copy_students = Request::getInt('copy_students');
 
 /*-----------執行動作判斷區----------*/
@@ -148,7 +152,7 @@ switch ($op) {
     case 'save_club_officer':
         Utility::xoops_security_check();
         $club_ys = save_club_officer($club_year, $club_seme, $club, $copy_from_ys, $copy_students);
-        redirect_header($_SERVER['PHP_SELF'] . "?club_ys={$club_ys}", 3, '儲存完成');
+        redirect_header("main.php?club_ys={$club_ys}", 3, '儲存完成');
         break;
 
     default:

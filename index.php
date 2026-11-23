@@ -40,7 +40,14 @@ $apply_id = Request::getInt('apply_id');
 $year     = Request::getInt('year', Tools::get_club_year());
 $seme     = Request::getInt('seme', Tools::get_club_seme());
 $to       = Request::getString('to');
+$to       = preg_match('/^clubTab\d+$/', $to) ? $to : '';
 $key      = Request::getString('key');
+
+// 會異動資料的動作，一律先檢查 token（連結以 XOOPS_TOKEN_REQUEST 帶入）
+$token_ops = ['club_main_destroy', 'batch_apply', 'choice_result_ok', 'choice_result_del_ok', 'choice_result_all_random', 'choice_result_random', 'import_score'];
+if (in_array($op, $token_ops, true)) {
+    Utility::xoops_security_check(__FILE__, __LINE__, 'index.php');
+}
 
 /*-----------執行動作判斷區----------*/
 switch ($op) {
@@ -48,13 +55,13 @@ switch ($op) {
     //新增資料
     case 'club_main_store':
         $club_id = Club_main::store();
-        header("location: {$_SERVER['PHP_SELF']}?club_id=$club_id");
+        header("location: index.php?club_id=$club_id");
         exit;
 
     //更新資料
     case 'club_main_update':
         Club_main::update($club_id);
-        header("location: {$_SERVER['PHP_SELF']}?club_id=$club_id");
+        header("location: index.php?club_id=$club_id");
         exit;
 
     //新增用表單
@@ -71,12 +78,12 @@ switch ($op) {
     //刪除資料
     case 'club_main_destroy':
         Club_main::destroy($club_id);
-        header("location: {$_SERVER['PHP_SELF']}");
+        header("location: index.php");
         exit;
 
     //列出所資料
     case 'club_main_index':
-        Club_main::index();
+        Club_main::index($year, $seme);
         break;
 
     //顯示某筆資料
@@ -99,12 +106,12 @@ switch ($op) {
 
     case "choice_result_ok":
         Club_choice::set_choice_result($apply_id, $club_id, '正取');
-        header("location: index.php?club_id={$club_id}#{$to}");
+        header("location: index.php?club_id={$club_id}" . ($to ? "#{$to}" : ''));
         exit;
 
     case "choice_result_del_ok":
         Club_choice::set_choice_result($apply_id, $club_id, '');
-        header("location: index.php?club_id={$club_id}#{$to}");
+        header("location: index.php?club_id={$club_id}" . ($to ? "#{$to}" : ''));
         exit;
 
     case "choice_result_all_random":
@@ -133,7 +140,7 @@ switch ($op) {
     //預設動作
     default:
         Tools::stu_edit_able();
-        if ($_SESSION['stu_id']) {
+        if (!empty($_SESSION['stu_id'])) {
             if (!empty($club_id)) {
                 Club_main::show($club_id);
                 $op = 'club_main_show';
@@ -159,6 +166,8 @@ switch ($op) {
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('now_op', $op);
+// 供 GET 連結使用的 token
+$xoopsTpl->assign('xoops_token', Tools::get_url_token());
 $xoopsTpl->assign('stu_can_see_result', $xoopsModuleConfig['stu_can_see_result']);
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/club/css/module.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';

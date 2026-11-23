@@ -79,8 +79,8 @@ foreach ($ok_stu as $stu) {
     $i++;
     $objActSheet->setCellValue("A{$i}", "{$stu['stu_grade']}-{$stu['stu_class']}")
         ->setCellValue("B{$i}", $stu['stu_seat_no'])
-        ->setCellValue("C{$i}", $stu['stu_no'])
-        ->setCellValue("D{$i}", $stu['stu_name'])
+        ->setCellValueExplicit("C{$i}", (string) $stu['stu_no'], PHPExcel_Cell_DataType::TYPE_STRING)
+        ->setCellValueExplicit("D{$i}", (string) $stu['stu_name'], PHPExcel_Cell_DataType::TYPE_STRING)
         ->setCellValue("E{$i}", '');
 }
 

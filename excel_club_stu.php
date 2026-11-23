@@ -143,8 +143,8 @@ function club_data($p, $club_id, $club)
         $i++;
         $objActSheet->setCellValue("A{$i}", "{$stu['stu_grade']}-{$stu['stu_class']}")
             ->setCellValue("B{$i}", $stu['stu_seat_no'])
-            ->setCellValue("C{$i}", $stu['stu_no'])
-            ->setCellValue("D{$i}", $stu['stu_name']);
+            ->setCellValueExplicit("C{$i}", (string) $stu['stu_no'], PHPExcel_Cell_DataType::TYPE_STRING)
+            ->setCellValueExplicit("D{$i}", (string) $stu['stu_name'], PHPExcel_Cell_DataType::TYPE_STRING);
         $n = 3;
         foreach ($club_date_arr as $club_date) {
             $n++;

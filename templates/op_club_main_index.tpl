@@ -18,10 +18,10 @@
                 </li>
                 <{if !$stu_edit_able}>
                     <li>
-                    目前已結束學生的選填作業，但仍有 <{$not_chosen_yet_count|default:''}> 人未填，故請先進行 <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>" class="btn btn-primary btn-sm btn-xs" data-toggle="tooltip" title="替 <{$not_chosen_yet_count|default:''}> 位尚未完成填寫志願序的學生進行隨機亂數選填"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</a>
+                    目前已結束學生的選填作業，但仍有 <{$not_chosen_yet_count|default:''}> 人未填，故請先進行 <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary btn-sm btn-xs" data-toggle="tooltip" title="替 <{$not_chosen_yet_count|default:''}> 位尚未完成填寫志願序的學生進行隨機亂數選填"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</a>
                     以確保所有學生都有選填志願。</li>
                 <{elseif $clubs_not_ok_sum > 0}>
-                    <li>目前已全數完成選填，共計 <{$chosen_count|default:''}> 人，可開始進行 <a href="index.php?op=choice_result_all_random" class="btn btn-sm btn-xs btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"><i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</a>。</li>
+                    <li>目前已全數完成選填，共計 <{$chosen_count|default:''}> 人，可開始進行 <a href="index.php?op=choice_result_all_random&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-sm btn-xs btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"><i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</a>。</li>
                 <{/if}>
             <{/if}>
 
@@ -41,7 +41,7 @@
                     <div class="input-group-prepend input-group-addon">
                         <span class="input-group-text">搜尋學生：</span>
                     </div>
-                    <input type="text" name="key" value="<{$key|default:''}>" class="form-control" placeholder="姓名或學號">
+                    <input type="text" name="key" value="<{$key|default:''|escape}>" class="form-control" placeholder="姓名或學號">
                     <div class="input-group-append input-group-btn">
                         <input type="hidden" name="year" value="<{$year|default:''}>">
                         <input type="hidden" name="seme" value="<{$seme|default:''}>">
@@ -59,10 +59,10 @@
             <{if $stu_edit_able|default:false}>
                 <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>" class="btn btn-primary disabled"  ><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填（<{$setup.stu_stop_sign.0}>後啟用）</a>
             <{else}>
-                <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>" class="btn btn-primary" data-toggle="tooltip" title="替 <{$not_chosen_yet_count|default:''}> 位尚未完成填寫志願序的學生進行隨機亂數選填"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</a>
+                <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary" data-toggle="tooltip" title="替 <{$not_chosen_yet_count|default:''}> 位尚未完成填寫志願序的學生進行隨機亂數選填"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</a>
             <{/if}>
         <{elseif 'update'|have_club_power and $not_chosen_yet_count==0 and $clubs_not_ok_sum!=0 and !$stu_edit_able}>
-            <a href="index.php?op=choice_result_all_random" class="btn btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"><i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</a>
+            <a href="index.php?op=choice_result_all_random&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"><i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</a>
         <{/if}>
     </div>
 </div>

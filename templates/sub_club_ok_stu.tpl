@@ -11,6 +11,7 @@
             <form action="index.php" method="post" class="form-inline"  enctype="multipart/form-data">
                 <input type="file"  name="scorefile" class="form-control" id="scorefile" placeholder="請選擇 xlsx 檔">
                 <input type="hidden" name="club_id" value="<{$club_id|default:''}>">
+                <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
                 <button type="submit" name="op" value="import_score" class="btn btn-info">匯入成績</button>
             </form>
         </div>
@@ -36,13 +37,13 @@
         <{foreach from=$ok_stu item=stu name=stu}>
             <tr>
                 <td><{$smarty.foreach.stu.iteration}></td>
-                <td><{$stu.stu_grade}>-<{$stu.stu_class}></td>
-                <td><{$stu.stu_seat_no}></td>
-                <td><a href="index.php?stu_id=<{$stu.stu_id}>"><{$stu.stu_name}></a></td>
-                <td>第 <{$stu.choice_sort}> 志願</td>
-                <td><{$stu.club_score}></td>
+                <td><{$stu.stu_grade|escape}>-<{$stu.stu_class|escape}></td>
+                <td><{$stu.stu_seat_no|escape}></td>
+                <td><a href="index.php?stu_id=<{$stu.stu_id|escape}>"><{$stu.stu_name|escape}></a></td>
+                <td>第 <{$stu.choice_sort|escape}> 志願</td>
+                <td><{$stu.club_score|escape}></td>
                 <td>
-                    <a href="index.php?op=choice_result_del_ok&apply_id=<{$stu.apply_id}>&club_id=<{$club_id|default:''}>&to=clubTab1"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></a>
+                    <a href="index.php?op=choice_result_del_ok&apply_id=<{$stu.apply_id|escape}>&club_id=<{$club_id|default:''}>&to=clubTab1&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></a>
                 </td>
             </tr>
         <{/foreach}>

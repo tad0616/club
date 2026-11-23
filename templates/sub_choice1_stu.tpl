@@ -1,7 +1,7 @@
 <{if 'import'|have_apply_power}>
     <{if $ok_num < $club_num}>
         <div class="pull-right float-right bar">
-            <a href="index.php?op=choice_result_random&club_id=<{$club_id|default:''}>" class="btn btn-primary"><i class="fa fa-check-square" aria-hidden="true"></i> 亂數錄取</a>
+            <a href="index.php?op=choice_result_random&club_id=<{$club_id|default:''}>&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary"><i class="fa fa-check-square" aria-hidden="true"></i> 亂數錄取</a>
         </div>
     <{/if}>
     <h3 class="club" style="margin:20px auto;">
@@ -24,15 +24,15 @@
         <{foreach from=$choice1_stu_arr item=stu name=stu}>
             <tr>
                 <td><{$smarty.foreach.stu.iteration}></td>
-                <td><{$stu.stu_grade}>-<{$stu.stu_class}></td>
-                <td><{$stu.stu_seat_no}></td>
-                <td><a href="index.php?stu_id=<{$stu.stu_id}>"><{$stu.stu_name}></a></td>
-                <td><{$stu.choice_result}></td>
+                <td><{$stu.stu_grade|escape}>-<{$stu.stu_class|escape}></td>
+                <td><{$stu.stu_seat_no|escape}></td>
+                <td><a href="index.php?stu_id=<{$stu.stu_id|escape}>"><{$stu.stu_name|escape}></a></td>
+                <td><{$stu.choice_result|escape}></td>
                 <td>
                     <{if $stu.choice_result=='' and $ok_num < $club_num}>
-                        <a href="index.php?op=choice_result_ok&apply_id=<{$stu.apply_id}>&club_id=<{$club_id|default:''}>&to=clubTab2"><img src="images/checked.png" alt="點我優先錄取" data-toggle="tooltip" title="點我優先錄取"></a>
+                        <a href="index.php?op=choice_result_ok&apply_id=<{$stu.apply_id|escape}>&club_id=<{$club_id|default:''}>&to=clubTab2&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>"><img src="images/checked.png" alt="點我優先錄取" data-toggle="tooltip" title="點我優先錄取"></a>
                     <{else}>
-                        <a href="index.php?op=choice_result_del_ok&apply_id=<{$stu.apply_id}>&club_id=<{$club_id|default:''}>&to=clubTab2"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></a>
+                        <a href="index.php?op=choice_result_del_ok&apply_id=<{$stu.apply_id|escape}>&club_id=<{$club_id|default:''}>&to=clubTab2&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></a>
                     <{/if}>
                 </td>
             </tr>

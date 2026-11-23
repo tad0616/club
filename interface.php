@@ -1,4 +1,5 @@
 <?php
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
 use XoopsModules\Club\Tools;
 
 //判斷是否對該模組有管理權限

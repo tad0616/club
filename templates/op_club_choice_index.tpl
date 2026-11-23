@@ -1,5 +1,5 @@
 <{if $clubs|default:false}>
-    <h2 class="club"><{$apply.stu_grade}>年<{$apply.stu_class}>班<{$apply.stu_name}>的社團志願選填</h2>
+    <h2 class="club"><{$apply.stu_grade|escape}>年<{$apply.stu_class|escape}>班<{$apply.stu_name|escape}>的社團志願選填</h2>
     <{if $stu_edit_able|default:false}>
         <div id="club_choice_save_msg">
             <div class="alert alert-info">
@@ -35,6 +35,7 @@
                         <div class="input-group-append input-group-btn">
                             <input type="hidden" name="apply_id" value="<{$apply_id|default:''}>">
                             <input type="hidden" name="to" value="clubTab1">
+                            <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
                             <button type="submit" class="btn btn-primary" name="op" value="choice_result_ok">儲存</button>
                         </div>
                     </div>
@@ -43,7 +44,7 @@
             <div class="col-md-7 text-right">
                 <a href="index.php?op=not_chosen_yet&year=<{$year|default:''}>&seme=<{$seme|default:''}>" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> 回尚未選填學生一覽</a>
                 <{if $mode=='apply_by_officer'}>
-                    <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>&apply_id=<{$apply_id|default:''}>&stu_id=<{$apply.stu_id}>" class="btn btn-primary"><i class="fa fa-random" aria-hidden="true"></i> 替<{$apply.stu_name}>亂數選填</a>
+                    <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>&apply_id=<{$apply_id|default:''}>&stu_id=<{$apply.stu_id|escape}>&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary"><i class="fa fa-random" aria-hidden="true"></i> 替<{$apply.stu_name|escape}>亂數選填</a>
                 <{/if}>
             </div>
         </div>

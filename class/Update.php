@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Club;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 /**
  * Club module
  *
