@@ -101,5 +101,6 @@ $xoopsTpl->assign('now_op', $op);
 // 供 GET 連結使用的 token
 $xoopsTpl->assign('xoops_token', \XoopsModules\Club\Tools::get_url_token());
 \XoopsModules\Club\Tools::assign_power_vars();
+\XoopsModules\Club\Tools::assign_tad_base_notice();
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/club/css/module.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';

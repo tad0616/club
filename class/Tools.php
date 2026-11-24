@@ -144,19 +144,61 @@ class Tools
         return function_exists('mb_substr') ? mb_substr($clean, 0, 31, 'UTF-8') : substr($clean, 0, 31);
     }
 
-    // 檢查並載入 PhpSpreadsheet，若 tadtools 尚未升級則相容退回 PHPExcel
+    // 檢查是否已安裝並啟用 tad_base 模組（提供 PhpOffice\PhpSpreadsheet）
+    public static function is_tad_base_installed()
+    {
+        static $installed = null;
+        if (null === $installed) {
+            $modhandler = xoops_gethandler('module');
+            $tad_base   = $modhandler->getByDirname('tad_base');
+            $installed  = is_object($tad_base) && (int) $tad_base->getVar('isactive') === 1
+                && file_exists(XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php');
+        }
+        return $installed;
+    }
+
+    // 未安裝 tad_base 時指派提醒訊息給樣板（僅對管理者顯示）
+    public static function assign_tad_base_notice()
+    {
+        global $xoopsTpl;
+        if (!is_object($xoopsTpl)) {
+            return;
+        }
+        $missing = !empty($_SESSION['club_adm']) && !self::is_tad_base_installed();
+        $xoopsTpl->assign('tad_base_missing', $missing);
+    }
+
+    // 載入 PhpSpreadsheet 自動載入器（優先 tad_base，其次 tadtools）
+    private static function load_spreadsheet_autoloader()
+    {
+        $candidates = [
+            XOOPS_ROOT_PATH . '/modules/tad_base/vendor/autoload.php',
+            XOOPS_ROOT_PATH . '/modules/tadtools/vendor/autoload.php',
+        ];
+        foreach ($candidates as $autoload) {
+            if (file_exists($autoload)) {
+                require_once $autoload;
+            }
+            if (class_exists('\\PhpOffice\\PhpSpreadsheet\\Spreadsheet')) {
+                return true;
+            }
+        }
+        return class_exists('\\PhpOffice\\PhpSpreadsheet\\Spreadsheet');
+    }
+
+    // 檢查並載入 PhpSpreadsheet（優先 tad_base），若未安裝則相容退回 PHPExcel
     public static function create_spreadsheet()
     {
-        $autoload = XOOPS_ROOT_PATH . '/modules/tadtools/vendor/autoload.php';
-        if (file_exists($autoload)) {
-            require_once $autoload;
-        }
-        if (class_exists('\\PhpOffice\\PhpSpreadsheet\\Spreadsheet')) {
+        if (self::load_spreadsheet_autoloader()) {
             return [new \PhpOffice\PhpSpreadsheet\Spreadsheet(), true];
         }
-        require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php';
-        require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
-        return [new \PHPExcel(), false];
+        $phpexcel = XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php';
+        if (file_exists($phpexcel)) {
+            require_once $phpexcel;
+            require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
+            return [new \PHPExcel(), false];
+        }
+        redirect_header(XOOPS_URL . '/modules/club/index.php', 5, '請先安裝並啟用「tad_base」模組以使用 Excel 匯出功能。');
     }
 
     // 依引擎產生框線樣式陣列（相容 PhpSpreadsheet 與 PHPExcel）
@@ -508,14 +550,14 @@ class Tools
             $stu_apply_id[$stu['stu_no']] = $stu['apply_id'];
         }
 
-        $autoload = XOOPS_ROOT_PATH . '/modules/tadtools/vendor/autoload.php';
-        if (file_exists($autoload)) {
-            require_once $autoload;
-        }
-        if (class_exists('\\PhpOffice\\PhpSpreadsheet\\IOFactory')) {
+        if (self::load_spreadsheet_autoloader() && class_exists('\\PhpOffice\\PhpSpreadsheet\\IOFactory')) {
             $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
         } else {
-            require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
+            $phpexcel_io = XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
+            if (!file_exists($phpexcel_io)) {
+                redirect_header($back_url, 5, '請先安裝並啟用「tad_base」模組以使用 Excel 成績匯入功能。');
+            }
+            require_once $phpexcel_io;
             $reader = \PHPExcel_IOFactory::createReader('Excel2007');
         }
         $PHPExcel = $reader->load($inputFileName);

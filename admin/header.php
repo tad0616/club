@@ -37,6 +37,13 @@ if (!isset($xoopsTpl) || !is_object($xoopsTpl)) {
 
 xoops_cp_header();
 
+if (!\XoopsModules\Club\Tools::is_tad_base_installed()) {
+    echo '<div class="alert alert-warning" style="margin:10px 15px;">'
+        . '<strong>系統提醒：</strong>尚未安裝或啟用「tad_base」模組（提供 PhpSpreadsheet 等新版相依函式庫），建議管理者儘速至 '
+        . '<a href="' . XOOPS_URL . '/modules/system/admin.php?fct=modulesadmin">模組管理</a> 安裝並啟用 <code>tad_base</code>。'
+        . '</div>';
+}
+
 // Define Stylesheet and JScript
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/css/admin.css');
 //$xoTheme->addScript("browse.php?Frameworks/jquery/jquery.js");

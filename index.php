@@ -172,6 +172,7 @@ $xoopsTpl->assign('now_op', $op);
 // 供 GET 連結使用的 token
 $xoopsTpl->assign('xoops_token', Tools::get_url_token());
 Tools::assign_power_vars();
+Tools::assign_tad_base_notice();
 $xoopsTpl->assign('stu_can_see_result', $xoopsModuleConfig['stu_can_see_result'] ?? 1);
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/club/css/module.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';
