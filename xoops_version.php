@@ -21,7 +21,7 @@ $modversion = array();
 
 //---模組基本資訊---//
 $modversion['name'] = _MI_CLUB_NAME;
-$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '2.0.0-Stable' : '2.0';
+$modversion['version'] = (($_SESSION['xoops_version'] ?? 0) >= 20511) ? '2.0.0-Stable' : '2.0';
 $modversion['description'] = _MI_CLUB_DESC;
 $modversion['author'] = _MI_CLUB_AUTHOR;
 $modversion['credits'] = _MI_CLUB_CREDITS;

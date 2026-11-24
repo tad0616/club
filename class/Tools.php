@@ -92,20 +92,26 @@ class Tools
             //     $stu_grade -= 6;
             // }
             $stu_class   = $xoopsUser->user_sig();
-            $school_year = self::get_club_year();
+            $school_year = (int) self::get_club_year();
+            $stu_id      = 0;
+            $stu_seat_no = 0;
+            $stu_no      = '';
             if ($email) {
                 $email = addslashes($email);
-                $sql = "select `stu_id` from `" . $xoopsDB->prefix("scs_students") . "`
-                where `stu_email`='{$email}'";
-                $result       = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-                list($stu_id) = $xoopsDB->fetchRow($result);
+                $sql   = "select a.`stu_id`, b.`stu_seat_no`, a.`stu_no` from `" . $xoopsDB->prefix("scs_students") . "` as a
+                left join `" . $xoopsDB->prefix("scs_general") . "` as b on a.`stu_id` = b.`stu_id` and b.`school_year`='{$school_year}'
+                where a.`stu_email`='{$email}'";
+                $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+                $row    = $xoopsDB->fetchRow($result);
+                if (is_array($row)) {
+                    list($stu_id, $stu_seat_no, $stu_no) = $row;
+                }
             }
 
             if (empty($stu_id)) {
-                $name = addslashes($name);
-                $stu_grade = (int) $stu_grade;
-                $stu_class = (int) $stu_class;
-                $school_year = (int) $school_year;
+                $name        = addslashes($name);
+                $stu_grade   = (int) $stu_grade;
+                $stu_class   = (int) $stu_class;
                 $sql = "select a.`stu_id`,b.`stu_seat_no`, a.`stu_no` from `" . $xoopsDB->prefix("scs_students") . "` as a
                 join `" . $xoopsDB->prefix("scs_general") . "` as b on a.`stu_id` = b.`stu_id`
                 where a.`stu_name`='{$name}' and b.`stu_grade`='{$stu_grade}' and b.`stu_class`='{$stu_class}' and b.`school_year`='{$school_year}'";
@@ -113,15 +119,95 @@ class Tools
                 $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
                 $total  = $xoopsDB->getRowsNum($result);
                 if ($total > 1) {
-                    redirect_header($_SERVER['PHP_SELF'], 3, "{$name} 共有 {$total} 筆同名資料，請設定學生電子郵件（OpenID用的Email）以便精確判斷。");
+                    redirect_header('index.php', 3, htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . " 共有 {$total} 筆同名資料，請設定學生電子郵件（OpenID用的Email）以便精確判斷。");
                 } else {
-                    list($stu_id, $stu_seat_no, $stu_no) = $xoopsDB->fetchRow($result);
+                    $row = $xoopsDB->fetchRow($result);
+                    if (is_array($row)) {
+                        list($stu_id, $stu_seat_no, $stu_no) = $row;
+                    }
                 }
             }
 
             return [$stu_id, $stu_seat_no, $stu_no];
         }
         return false;
+    }
+
+    // 清理 Excel 工作表名稱（最多 31 字元且不含非法字元）
+    public static function sanitize_sheet_title($title)
+    {
+        $clean = preg_replace('/[\\\\\/\?\*\[\]:]/u', '_', (string) $title);
+        $clean = trim($clean);
+        if ('' === $clean) {
+            return 'Sheet';
+        }
+        return function_exists('mb_substr') ? mb_substr($clean, 0, 31, 'UTF-8') : substr($clean, 0, 31);
+    }
+
+    // 檢查並載入 PhpSpreadsheet，若 tadtools 尚未升級則相容退回 PHPExcel
+    public static function create_spreadsheet()
+    {
+        $autoload = XOOPS_ROOT_PATH . '/modules/tadtools/vendor/autoload.php';
+        if (file_exists($autoload)) {
+            require_once $autoload;
+        }
+        if (class_exists('\\PhpOffice\\PhpSpreadsheet\\Spreadsheet')) {
+            return [new \PhpOffice\PhpSpreadsheet\Spreadsheet(), true];
+        }
+        require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php';
+        require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
+        return [new \PHPExcel(), false];
+    }
+
+    // 依引擎產生框線樣式陣列（相容 PhpSpreadsheet 與 PHPExcel）
+    public static function spreadsheet_border_style($use_phpspreadsheet, $type = 'all')
+    {
+        if ($use_phpspreadsheet) {
+            $key = ('bottom' === $type) ? 'bottom' : 'allBorders';
+            return ['borders' => [$key => ['borderStyle' => 'thin']]];
+        }
+        $key = ('bottom' === $type) ? 'bottom' : 'allborders';
+        return ['borders' => [$key => ['style' => 'thin']]];
+    }
+
+    // 輸出 .xlsx 檔案下載（相容 PhpSpreadsheet 與 PHPExcel）
+    public static function output_spreadsheet($spreadsheet, $use_phpspreadsheet, $excel_title)
+    {
+        $spreadsheet->setActiveSheetIndex(0);
+        $filename = rawurlencode($excel_title . '.xlsx');
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header("Content-Disposition: attachment; filename=\"{$filename}\"; filename*=UTF-8''{$filename}");
+        header('Cache-Control: max-age=0');
+        if ($use_phpspreadsheet) {
+            $objWriter = \PhpOffice\PhpSpreadsheet\IOFactory::createWriter($spreadsheet, 'Xlsx');
+        } else {
+            $objWriter = \PHPExcel_IOFactory::createWriter($spreadsheet, 'Excel2007');
+        }
+        $objWriter->setPreCalculateFormulas(false);
+        $objWriter->save('php://output');
+        exit;
+    }
+
+    // 批次取得某學年度多位學生資料（避免 N+1 查詢）
+    public static function get_stus_by_ids($stu_ids, $school_year)
+    {
+        global $xoopsDB;
+        $ids = array_values(array_unique(array_filter(array_map('intval', (array) $stu_ids))));
+        if (empty($ids)) {
+            return [];
+        }
+        $school_year = (int) $school_year;
+        $in_clause   = implode(',', $ids);
+        $sql         = "select a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`
+            from `" . $xoopsDB->prefix("scs_general") . "` as a
+            join `" . $xoopsDB->prefix("scs_students") . "` as b on a.`stu_id`=b.`stu_id`
+            where a.`stu_id` in ({$in_clause}) and a.`school_year`='{$school_year}'";
+        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $stus   = [];
+        while ($row = $xoopsDB->fetchArray($result)) {
+            $stus[(int) $row['stu_id']] = $row;
+        }
+        return $stus;
     }
 
     //取得某學年度的學生id
@@ -192,7 +278,7 @@ class Tools
             where `col_name`='club_setup' and `data_value`='{$uid}' and `data_name`='officer' order by col_sn desc";
             $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
-            $year = [];
+            $years = [];
             while (list($year, $class) = $xoopsDB->fetchRow($result)) {
                 $years[$year] = $year;
             }
@@ -205,6 +291,32 @@ class Tools
             }
         }
         return false;
+    }
+
+    // 將權限布林值指派給樣板，避免在 Smarty 4/5 直接呼叫未註冊 PHP 函式 modifier
+    public static function assign_power_vars()
+    {
+        global $xoopsTpl;
+        if (!is_object($xoopsTpl)) {
+            return;
+        }
+        $is_mgr = !empty($_SESSION['club_adm']) || !empty($_SESSION['officer']);
+        $xoopsTpl->assign('club_power', [
+            'index'      => true,
+            'show'       => true,
+            'create'     => $is_mgr,
+            'store'      => $is_mgr,
+            'update'     => $is_mgr,
+            'view_ok'    => $is_mgr,
+            'download'   => $is_mgr,
+            'destroy'    => $is_mgr,
+            'search_stu' => $is_mgr,
+        ]);
+        $xoopsTpl->assign('apply_power', [
+            'import'   => $is_mgr,
+            'download' => $is_mgr,
+            'destroy'  => $is_mgr,
+        ]);
     }
 
     // 檢查是否有權限
@@ -396,8 +508,16 @@ class Tools
             $stu_apply_id[$stu['stu_no']] = $stu['apply_id'];
         }
 
-        require XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
-        $reader   = \PHPExcel_IOFactory::createReader('Excel2007');
+        $autoload = XOOPS_ROOT_PATH . '/modules/tadtools/vendor/autoload.php';
+        if (file_exists($autoload)) {
+            require_once $autoload;
+        }
+        if (class_exists('\\PhpOffice\\PhpSpreadsheet\\IOFactory')) {
+            $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
+        } else {
+            require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php';
+            $reader = \PHPExcel_IOFactory::createReader('Excel2007');
+        }
         $PHPExcel = $reader->load($inputFileName);
 
         $sheet      = $PHPExcel->getSheet(0);  // 讀取第一個工作表(編號從 0 開始)
@@ -405,8 +525,8 @@ class Tools
 
         for ($row = 2; $row <= $highestRow; $row++) {
 
-            $stu_no     = $sheet->getCellByColumnAndRow(2, $row)->getValue();
-            $club_score = $sheet->getCellByColumnAndRow(4, $row)->getValue();
+            $stu_no     = trim((string) $sheet->getCell("C{$row}")->getValue());
+            $club_score = $sheet->getCell("E{$row}")->getValue();
 
             if (!isset($stu_apply_id[$stu_no]) || !is_numeric($club_score)
                 || (int) $club_score < 0 || (int) $club_score > 100) {

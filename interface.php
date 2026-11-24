@@ -10,7 +10,14 @@ if (!isset($_SESSION['club_adm'])) {
 // 若是學生（其值是編號）
 if (!isset($_SESSION['stu_id']) or !isset($_SESSION['stu_seat_no'])) {
     if ($xoopsUser) {
-        list($_SESSION['stu_id'], $_SESSION['stu_seat_no'], $_SESSION['stu_no']) = Tools::isStudent();
+        $stu_info = Tools::isStudent();
+        if (is_array($stu_info)) {
+            list($_SESSION['stu_id'], $_SESSION['stu_seat_no'], $_SESSION['stu_no']) = $stu_info;
+        } else {
+            $_SESSION['stu_id']      = false;
+            $_SESSION['stu_seat_no'] = '';
+            $_SESSION['stu_no']      = '';
+        }
     } else {
         return false;
     }

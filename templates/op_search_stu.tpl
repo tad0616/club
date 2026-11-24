@@ -1,6 +1,6 @@
 <h2 class="my">搜尋「<{$key|default:''|escape}>」結果</h2>
 
-<{if 'search_stu'|have_club_power}>
+<{if $club_power.search_stu|default:false}>
     <div class="row" style="margin:10px auto;">
         <div class="col-md-5">
             <form action="index.php" method="post">
@@ -33,7 +33,7 @@
     </tr>
     <{foreach from=$all_stu item=stu}>
         <tr>
-            <td><{$stu.stu_grade|escape}>-<{$stu.stu_class|escape}></td>
+            <td><{$stu.apply_year|escape}>-<{$stu.apply_seme|escape}></td>
             <td><{$stu.stu_grade|escape}>-<{$stu.stu_class|escape}></td>
             <td><{$stu.stu_seat_no|escape}></td>
             <td><a href="index.php?mode=apply_by_officer&stu_id=<{$stu.stu_id|escape}>"><{$stu.stu_name|escape}></a></td>

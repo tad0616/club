@@ -52,7 +52,7 @@ class Club_main
 
         // 找出所有學生人數
         // 可選填年級
-        $stu_can_apply_grade_arr = explode(';', str_replace([' ', '；'], ['', ';'], $xoopsModuleConfig['stu_can_apply_grade']));
+        $stu_can_apply_grade_arr = explode(';', str_replace([' ', '；'], ['', ';'], (string) ($xoopsModuleConfig['stu_can_apply_grade'] ?? '')));
         $xoopsTpl->assign('stu_can_apply_grade_txt', implode('、', (array) $stu_can_apply_grade_arr));
         $stu_id_arr = Tools::get_school_year_stus_id($year, $stu_can_apply_grade_arr);
         $stu_count  = sizeof($stu_id_arr);
@@ -72,11 +72,7 @@ class Club_main
         $xoopsTpl->assign('not_chosen_yet_count', $not_chosen_yet_count);
 
         $clubs = self::get_all($year, $seme, '', true);
-        //刪除確認的JS（網址帶 token）
-        $self       = basename($_SERVER['SCRIPT_NAME']);
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('club_main_destroy_func',
-            "{$self}?op=club_main_destroy&XOOPS_TOKEN_REQUEST=" . Tools::get_url_token() . "&club_id=", "club_id");
+        $self  = basename($_SERVER['SCRIPT_NAME']);
 
         $xoopsTpl->assign('action', $self);
         $xoopsTpl->assign('clubs', $clubs);
@@ -127,8 +123,9 @@ class Club_main
         $club_note = !isset($DBV['club_note']) ? '' : $DBV['club_note'];
         $xoopsTpl->assign('club_note', $club_note);
         //設定 club_grade 欄位的預設值
-        $club_grade = !isset($DBV['club_grade']) ? [] : explode(',', $DBV['club_grade']);
+        $club_grade = !isset($DBV['club_grade']) ? [] : array_filter(explode(',', (string) $DBV['club_grade']), 'strlen');
         $xoopsTpl->assign('club_grade', $club_grade);
+        $xoopsTpl->assign('club_grade_map', array_flip($club_grade));
 
         $op = empty($club_id) ? "club_main_store" : "club_main_update";
 
@@ -152,7 +149,7 @@ class Club_main
         $xoopsTpl->assign('action', basename($_SERVER['SCRIPT_NAME']));
         $xoopsTpl->assign('next_op', $op);
 
-        $xoopsTpl->assign('stu_can_apply_grade', explode(';', $xoopsModuleConfig['stu_can_apply_grade']));
+        $xoopsTpl->assign('stu_can_apply_grade', explode(';', str_replace([' ', '；'], ['', ';'], (string) ($xoopsModuleConfig['stu_can_apply_grade'] ?? ''))));
     }
 
     //新增資料到club_main中
@@ -163,24 +160,32 @@ class Club_main
 
         $myts = \MyTextSanitizer::getInstance();
         if (!empty($club)) {
-            foreach ($club as $k => $v) {
-                $$k = addslashes((string) $v);
-            }
+            $club_year     = (int) ($club['club_year'] ?? 0);
+            $club_seme     = (int) ($club['club_seme'] ?? 0);
+            $club_title    = addslashes((string) ($club['club_title'] ?? ''));
+            $club_num      = (int) ($club['club_num'] ?? 0);
+            $club_tea_name = addslashes((string) ($club['club_tea_name'] ?? ''));
+            $club_tea_uid  = (int) ($club['club_tea_uid'] ?? 0);
+            $club_desc     = addslashes((string) ($club['club_desc'] ?? ''));
+            $club_place    = addslashes((string) ($club['club_place'] ?? ''));
+            $club_note     = addslashes((string) ($club['club_note'] ?? ''));
+            $raw_grades    = is_array($club['club_grade'] ?? '') ? $club['club_grade'] : explode(',', (string) ($club['club_grade'] ?? ''));
+            $club_grade    = implode(',', array_map('intval', array_intersect($raw_grades, range(1, 12))));
         } else {
             //XOOPS表單安全檢查
             Utility::xoops_security_check();
 
-            $club_year     = (int) $_POST['club_year'];
-            $club_seme     = (int) $_POST['club_seme'];
-            $club_title    = addslashes($_POST['club_title']);
-            $club_num      = (int) $_POST['club_num'];
-            $club_tea_name = addslashes($_POST['club_tea_name']);
+            $club_year     = (int) ($_POST['club_year'] ?? 0);
+            $club_seme     = (int) ($_POST['club_seme'] ?? 0);
+            $club_title    = addslashes((string) ($_POST['club_title'] ?? ''));
+            $club_num      = (int) ($_POST['club_num'] ?? 0);
+            $club_tea_name = addslashes((string) ($_POST['club_tea_name'] ?? ''));
             //取得使用者編號
-            $club_tea_uid = ($xoopsUser) ? $xoopsUser->uid() : 0;
+            $club_tea_uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
             $club_tea_uid = !empty($_POST['club_tea_uid']) ? (int) $_POST['club_tea_uid'] : $club_tea_uid;
-            $club_desc    = addslashes($_POST['club_desc']);
-            $club_place   = addslashes($_POST['club_place']);
-            $club_note    = addslashes($_POST['club_note']);
+            $club_desc    = addslashes((string) ($_POST['club_desc'] ?? ''));
+            $club_place   = addslashes((string) ($_POST['club_place'] ?? ''));
+            $club_note    = addslashes((string) ($_POST['club_note'] ?? ''));
             $club_grade   = implode(',', array_map('intval', array_intersect((array) ($_POST['club_grade'] ?? []), range(1, 12))));
         }
 
@@ -269,9 +274,7 @@ class Club_main
 
         $xoopsTpl->assign('club_tea_uid_name', $club_tea_uid_name);
 
-        $self       = basename($_SERVER['SCRIPT_NAME']);
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render('club_main_destroy_func', "{$self}?op=club_main_destroy&XOOPS_TOKEN_REQUEST=" . Tools::get_url_token() . "&club_id=", "club_id");
+        $self = basename($_SERVER['SCRIPT_NAME']);
 
         $xoopsTpl->assign('action', $self);
 
@@ -291,18 +294,18 @@ class Club_main
 
         $myts = \MyTextSanitizer::getInstance();
 
-        $club_id       = (int) $_POST['club_id'];
-        $club_year     = (int) $_POST['club_year'];
-        $club_seme     = (int) $_POST['club_seme'];
+        $club_id       = (int) ($_POST['club_id'] ?? $club_id);
+        $club_year     = (int) ($_POST['club_year'] ?? 0);
+        $club_seme     = (int) ($_POST['club_seme'] ?? 0);
         $club_title    = addslashes((string) ($_POST['club_title'] ?? ''));
         $club_num      = (int) ($_POST['club_num'] ?? 0);
-        $club_tea_name = addslashes($_POST['club_tea_name']);
+        $club_tea_name = addslashes((string) ($_POST['club_tea_name'] ?? ''));
         //取得使用者編號
-        $club_tea_uid = ($xoopsUser) ? $xoopsUser->uid() : 0;
+        $club_tea_uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
         $club_tea_uid = !empty($_POST['club_tea_uid']) ? (int) $_POST['club_tea_uid'] : $club_tea_uid;
-        $club_desc    = addslashes($_POST['club_desc']);
-        $club_place   = addslashes($_POST['club_place']);
-        $club_note    = addslashes($_POST['club_note']);
+        $club_desc    = addslashes((string) ($_POST['club_desc'] ?? ''));
+        $club_place   = addslashes((string) ($_POST['club_place'] ?? ''));
+        $club_note    = addslashes((string) ($_POST['club_note'] ?? ''));
         $club_grade   = implode(',', array_map('intval', array_intersect((array) ($_POST['club_grade'] ?? []), range(1, 12))));
 
         $sql = "update `" . $xoopsDB->prefix("club_main") . "` set

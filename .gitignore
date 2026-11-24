@@ -1,0 +1,6 @@
+.codegraph/
+*-old.php
+*-old.tpl
+*_bak.php
+/del*.php
+*.md

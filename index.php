@@ -43,9 +43,12 @@ $to       = Request::getString('to');
 $to       = preg_match('/^clubTab\d+$/', $to) ? $to : '';
 $key      = Request::getString('key');
 
-// 會異動資料的動作，一律先檢查 token（連結以 XOOPS_TOKEN_REQUEST 帶入）
+// 會異動資料的動作，一律僅接受 POST 並檢查 token
 $token_ops = ['club_main_destroy', 'batch_apply', 'choice_result_ok', 'choice_result_del_ok', 'choice_result_all_random', 'choice_result_random', 'import_score'];
 if (in_array($op, $token_ops, true)) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+    }
     Utility::xoops_security_check(__FILE__, __LINE__, 'index.php');
 }
 
@@ -168,6 +171,7 @@ $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, 
 $xoopsTpl->assign('now_op', $op);
 // 供 GET 連結使用的 token
 $xoopsTpl->assign('xoops_token', Tools::get_url_token());
-$xoopsTpl->assign('stu_can_see_result', $xoopsModuleConfig['stu_can_see_result']);
+Tools::assign_power_vars();
+$xoopsTpl->assign('stu_can_see_result', $xoopsModuleConfig['stu_can_see_result'] ?? 1);
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/club/css/module.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';

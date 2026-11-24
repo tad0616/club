@@ -10,7 +10,9 @@ CREATE TABLE `club_apply` (
   `apply_seme` tinyint(3) unsigned default '0' COMMENT '學期',
   `stu_uid` mediumint(9) unsigned default '0' COMMENT '學生uid',
   `apply_time` datetime COMMENT '填寫日期',
-PRIMARY KEY  (`apply_id`)
+  PRIMARY KEY  (`apply_id`),
+  KEY `idx_club_apply_ys_stu` (`apply_year`,`apply_seme`,`stu_id`),
+  KEY `idx_club_apply_stu` (`stu_id`)
 ) ENGINE=MyISAM;
 
 CREATE TABLE `club_choice` (
@@ -20,7 +22,9 @@ CREATE TABLE `club_choice` (
   `choice_result` varchar(255) default '' COMMENT '結果',
   `club_score` tinyint(3) unsigned default '0' COMMENT '成績',
   `score_date` datetime COMMENT '輸入成績日期',
-PRIMARY KEY  (`apply_id`,`club_id`,`choice_sort`)
+  PRIMARY KEY  (`apply_id`,`club_id`,`choice_sort`),
+  KEY `idx_club_choice_club_result` (`club_id`,`choice_result`),
+  KEY `idx_club_choice_club_sort` (`club_id`,`choice_sort`)
 ) ENGINE=MyISAM;
 
 CREATE TABLE `club_data_center` (
@@ -31,6 +35,7 @@ CREATE TABLE `club_data_center` (
   `data_value` text NOT NULL COMMENT '儲存值',
   `data_sort` mediumint(9) unsigned NOT NULL default 0 COMMENT '排序',
   `col_id` varchar(50) NOT NULL COMMENT '辨識字串',
+  `sort` mediumint(9) unsigned NOT NULL default 0 COMMENT '顯示順序',
   `update_time` datetime NOT NULL COMMENT '更新時間',
   PRIMARY KEY (`mid`,`col_name`,`col_sn`,`data_name`,`data_sort`)
 ) ENGINE=MyISAM;
@@ -47,5 +52,6 @@ CREATE TABLE `club_main` (
   `club_place` varchar(255) default '' COMMENT '上課地點',
   `club_note` text COMMENT '備註',
   `club_grade` set('1','2','3','4','5','6','7','8','9','10','11','12') NOT NULL DEFAULT '7,8',
-PRIMARY KEY  (`club_id`)
+  PRIMARY KEY  (`club_id`),
+  KEY `idx_club_main_ys` (`club_year`,`club_seme`)
 ) ENGINE=MyISAM;

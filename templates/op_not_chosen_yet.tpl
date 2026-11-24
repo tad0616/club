@@ -2,8 +2,14 @@
 
 <div class="text-right">
     <a href="index.php" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> 回社團一覽</a>
-    <{if 'import'|have_apply_power and $not_chosen_yet_count!=0}>
-        <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</a>
+    <{if ($apply_power.import|default:false) and ($not_chosen_yet_count|default:0)!=0}>
+        <form action="index.php" method="post" style="display:inline;">
+            <input type="hidden" name="op" value="batch_apply">
+            <input type="hidden" name="year" value="<{$year|default:''}>">
+            <input type="hidden" name="seme" value="<{$seme|default:''}>">
+            <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
+            <button type="submit" class="btn btn-primary"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</button>
+        </form>
     <{/if}>
 </div>
 
@@ -24,7 +30,7 @@
         <{foreach from=$not_chosen_yet_stu_arr key=class item=stu_arr}>
             <tr>
                 <td>
-                    <{$class|default:''}>（共<{$stu_arr|@sizeof}>位）
+                    <{$class|default:''|escape}>（共<{$not_chosen_class_count.$class|default:0}>位）
                 </td>
                 <td>
                 <{foreach from=$stu_arr key=stu_seat_no item=stu}>

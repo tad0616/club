@@ -1,7 +1,7 @@
-<{if 'view_ok'|have_club_power}>
-    <{if 'import'|have_apply_power}>
+<{if $club_power.view_ok|default:false}>
+    <{if $apply_power.import|default:false}>
         <div class="pull-right float-right">
-            <{if 'download'|have_club_power}>
+            <{if $club_power.download|default:false}>
                 <div style="margin-bottom:4px;">
                     <a href="<{$xoops_url}>/modules/club/excel_club_stu.php?club_id=<{$club_id|default:''}>" class="btn btn-sm btn-primary" data-toggle="tooltip" title="下載「<{$club_title|default:''}>」的點名表"><i class="fa fa-users"></i> 下載點名表</a>
                     <a href="<{$xoops_url}>/modules/club/excel_score_import.php?club_id=<{$club_id|default:''}>" class="btn btn-sm btn-warning" data-toggle="tooltip" title="下載「<{$club_title|default:''}>」的成績匯入檔"><i class="fa fa-download"></i> 下載成績匯入檔</a>
@@ -36,14 +36,21 @@
         <tbody>
         <{foreach from=$ok_stu item=stu name=stu}>
             <tr>
-                <td><{$smarty.foreach.stu.iteration}></td>
+                <td><{$stu@iteration}></td>
                 <td><{$stu.stu_grade|escape}>-<{$stu.stu_class|escape}></td>
                 <td><{$stu.stu_seat_no|escape}></td>
                 <td><a href="index.php?stu_id=<{$stu.stu_id|escape}>"><{$stu.stu_name|escape}></a></td>
                 <td>第 <{$stu.choice_sort|escape}> 志願</td>
                 <td><{$stu.club_score|escape}></td>
                 <td>
-                    <a href="index.php?op=choice_result_del_ok&apply_id=<{$stu.apply_id|escape}>&club_id=<{$club_id|default:''}>&to=clubTab1&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></a>
+                    <form action="index.php" method="post" style="display:inline;">
+                        <input type="hidden" name="op" value="choice_result_del_ok">
+                        <input type="hidden" name="apply_id" value="<{$stu.apply_id|escape}>">
+                        <input type="hidden" name="club_id" value="<{$club_id|default:''}>">
+                        <input type="hidden" name="to" value="clubTab1">
+                        <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
+                        <button type="submit" style="border:0;background:none;padding:0;cursor:pointer;"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></button>
+                    </form>
                 </td>
             </tr>
         <{/foreach}>

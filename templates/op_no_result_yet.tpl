@@ -2,8 +2,14 @@
 
 <div class="pull-right float-right bar">
     <a href="index.php" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> 回社團一覽</a>
-    <{if 'import'|have_apply_power and $clubs_not_ok_sum!=0}>
-        <a href="index.php?op=choice_result_all_random&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"> <i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</a>
+    <{if ($apply_power.import|default:false) and ($clubs_not_ok_sum|default:0)!=0}>
+        <form action="index.php" method="post" style="display:inline;">
+            <input type="hidden" name="op" value="choice_result_all_random">
+            <input type="hidden" name="year" value="<{$year|default:''}>">
+            <input type="hidden" name="seme" value="<{$seme|default:''}>">
+            <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
+            <button type="submit" class="btn btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"> <i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</button>
+        </form>
     <{/if}>
 </div>
 <table class="table table-striped table-hover" style="background:white;margin:20px auto;">
@@ -23,7 +29,7 @@
         <{foreach from=$no_result_yet key=class item=stu_arr}>
             <tr>
                 <td class="no">
-                    <{$class|default:''}>（共<{$stu_arr|@sizeof}>位）
+                    <{$class|default:''|escape}>（共<{$no_result_class_count.$class|default:0}>位）
                 </td>
                 <td>
                 <{foreach from=$stu_arr key=stu_seat_no item=stu}>

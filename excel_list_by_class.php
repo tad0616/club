@@ -1,6 +1,7 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Club\Tools;
+
 /**
  * Club module
  *
@@ -23,39 +24,26 @@ use XoopsModules\Club\Tools;
 require_once __DIR__ . '/header.php';
 
 /*-----------執行動作判斷區----------*/
-$op = Request::getString('op');
-$club_id = Request::getInt('club_id');
-$stu_id = Request::getInt('stu_id');
+$op       = Request::getString('op');
+$club_id  = Request::getInt('club_id');
+$stu_id   = Request::getInt('stu_id');
 $apply_id = Request::getInt('apply_id');
-$year = Request::getInt('year', Tools::get_club_year());
-$seme = Request::getInt('seme', Tools::get_club_seme());
+$year     = Request::getInt('year', Tools::get_club_year());
+$seme     = Request::getInt('seme', Tools::get_club_seme());
 
 Tools::chk_club_power(__FILE__, __LINE__, 'download');
 
-$stus = Tools::get_stus($year);
-
+$stus            = Tools::get_stus($year);
 $scsModuleConfig = Tools::get_xoopsModuleConfig();
+$school_name     = (string) ($scsModuleConfig['school_name'] ?? '');
+$excel_title     = "{$year}-{$seme}{$school_name}社團結果依班級排列";
 
-$excel_title = "{$year}-{$seme}{$scsModuleConfig['school_name']}社團結果依班級排列";
-
-/** Error reporting */
-error_reporting(E_ALL);
-
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel.php'; //引入 PHPExcel 物件庫
-require_once XOOPS_ROOT_PATH . '/modules/tadtools/vendor/phpoffice/phpexcel/Classes/PHPExcel/IOFactory.php'; //引入 PHPExcel_IOFactory 物件庫
-$objPHPExcel = new PHPExcel(); //實體化Excel
-$objPHPExcel->createSheet(); //建立新的工作表，上面那三行再來一次，編號要改
+list($objPHPExcel, $use_phpspreadsheet) = Tools::create_spreadsheet();
 $objPHPExcel->setActiveSheetIndex(0);
-$objActSheet = $objPHPExcel->getActiveSheet(); //指定預設工作表為 $objActSheet
-$objActSheet->setTitle($excel_title); //設定標題
+$objActSheet = $objPHPExcel->getActiveSheet();
+$objActSheet->setTitle(Tools::sanitize_sheet_title($excel_title));
 
-$styleArray = array(
-    'borders' => array(
-        'allborders' => array(
-            'style' => PHPExcel_Style_Border::BORDER_THIN,
-        ),
-    ),
-);
+$styleArray = Tools::spreadsheet_border_style($use_phpspreadsheet, 'all');
 
 $objActSheet->getColumnDimension('A')->setWidth(6);
 $objActSheet->getColumnDimension('B')->setWidth(6);
@@ -73,7 +61,7 @@ $objActSheet->setCellValue('A1', '學年度')
     ->setCellValue('F1', '座號')
     ->setCellValue('G1', '社團名稱');
 
-$objActSheet->getStyle("A1:G1")->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setARGB('FFBFE9F2');
+$objActSheet->getStyle("A1:G1")->getFill()->setFillType('solid')->getStartColor()->setARGB('FFBFE9F2');
 
 $i = 1;
 $n = 0;
@@ -83,13 +71,13 @@ foreach ($stus as $stu_grade => $stu_grade_arr) {
             $i++;
             $objActSheet->setCellValue("A{$i}", $stu['club_year'])
                 ->setCellValue("B{$i}", $stu['club_seme'])
-                ->setCellValueExplicit("C{$i}", (string) $stu['stu_name'], PHPExcel_Cell_DataType::TYPE_STRING)
-                ->setCellValueExplicit("D{$i}", (string) $stu['stu_no'], PHPExcel_Cell_DataType::TYPE_STRING)
+                ->setCellValueExplicit("C{$i}", (string) $stu['stu_name'], 's')
+                ->setCellValueExplicit("D{$i}", (string) $stu['stu_no'], 's')
                 ->setCellValue("E{$i}", "{$stu['stu_grade']}-{$stu['stu_class']}")
                 ->setCellValue("F{$i}", $stu['stu_seat_no'])
-                ->setCellValue("G{$i}", $stu['club_title']);
+                ->setCellValueExplicit("G{$i}", (string) $stu['club_title'], 's');
             if ($n % 2) {
-                $objActSheet->getStyle("A{$i}:G{$i}")->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setARGB('FFDFDFDF');
+                $objActSheet->getStyle("A{$i}:G{$i}")->getFill()->setFillType('solid')->getStartColor()->setARGB('FFDFDFDF');
             }
         }
         $n++;
@@ -97,18 +85,17 @@ foreach ($stus as $stu_grade => $stu_grade_arr) {
 }
 
 $objActSheet->getStyle("A1:G{$i}")->applyFromArray($styleArray);
-
 $objActSheet->getStyle("A1:G{$i}")->getAlignment()
-    ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER) //垂直置中
-    ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); //水平置中
+    ->setVertical('center')
+    ->setHorizontal('center');
 
 $p = 1;
 foreach ($stus as $stu_grade => $stu_grade_arr) {
     foreach ($stu_grade_arr as $stu_class => $stu_class_arr) {
-        $objPHPExcel->createSheet(); //建立新的工作表，上面那三行再來一次，編號要改
+        $objPHPExcel->createSheet();
         $objPHPExcel->setActiveSheetIndex($p);
         $objActSheet = $objPHPExcel->getActiveSheet();
-        $objActSheet->setTitle("{$stu_grade}-{$stu_class}"); //設定標題
+        $objActSheet->setTitle(Tools::sanitize_sheet_title("{$stu_grade}-{$stu_class}"));
 
         $objActSheet->getColumnDimension('A')->setWidth(6);
         $objActSheet->getColumnDimension('B')->setWidth(6);
@@ -126,39 +113,30 @@ foreach ($stus as $stu_grade => $stu_grade_arr) {
             ->setCellValue('F1', '座號')
             ->setCellValue('G1', '社團名稱');
 
-        $objActSheet->getStyle("A1:G1")->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setARGB('FFBFE9F2');
+        $objActSheet->getStyle("A1:G1")->getFill()->setFillType('solid')->getStartColor()->setARGB('FFBFE9F2');
 
         $i = 1;
         foreach ($stu_class_arr as $stu_seat_no => $stu) {
             $i++;
             $objActSheet->setCellValue("A{$i}", $stu['club_year'])
                 ->setCellValue("B{$i}", $stu['club_seme'])
-                ->setCellValueExplicit("C{$i}", (string) $stu['stu_name'], PHPExcel_Cell_DataType::TYPE_STRING)
-                ->setCellValueExplicit("D{$i}", (string) $stu['stu_no'], PHPExcel_Cell_DataType::TYPE_STRING)
+                ->setCellValueExplicit("C{$i}", (string) $stu['stu_name'], 's')
+                ->setCellValueExplicit("D{$i}", (string) $stu['stu_no'], 's')
                 ->setCellValue("E{$i}", "{$stu['stu_grade']}-{$stu['stu_class']}")
                 ->setCellValue("F{$i}", $stu['stu_seat_no'])
-                ->setCellValue("G{$i}", $stu['club_title']);
+                ->setCellValueExplicit("G{$i}", (string) $stu['club_title'], 's');
             if ($n % 2) {
-                $objActSheet->getStyle("A{$i}:G{$i}")->getFill()->setFillType(PHPExcel_Style_Fill::FILL_SOLID)->getStartColor()->setARGB('FFDFDFDF');
+                $objActSheet->getStyle("A{$i}:G{$i}")->getFill()->setFillType('solid')->getStartColor()->setARGB('FFDFDFDF');
             }
         }
 
         $objActSheet->getStyle("A1:G{$i}")->applyFromArray($styleArray);
-
         $objActSheet->getStyle("A1:G{$i}")->getAlignment()
-            ->setVertical(PHPExcel_Style_Alignment::VERTICAL_CENTER) //垂直置中
-            ->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER); //水平置中
+            ->setVertical('center')
+            ->setHorizontal('center');
 
         $p++;
     }
 }
 
-$objPHPExcel->setActiveSheetIndex(0);
-$excel_title = (_CHARSET === 'UTF-8') ? iconv('UTF-8', 'Big5', $excel_title) : $excel_title;
-header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-header('Content-Disposition: attachment; filename="' . rawurlencode($excel_title) . '.xlsx"');
-header('Cache-Control: max-age=0');
-$objWriter = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel2007');
-$objWriter->setPreCalculateFormulas(false);
-$objWriter->save('php://output');
-exit;
+Tools::output_spreadsheet($objPHPExcel, $use_phpspreadsheet, $excel_title);

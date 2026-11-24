@@ -58,9 +58,12 @@ function club_officer_setup($club_year = '', $club_seme = '')
 
     $club_year_arr = ScsTools::get_general_data_arr('scs_general', 'school_year');
     $xoopsTpl->assign('club_year_arr', $club_year_arr);
+    $next_year = !empty($club_year_arr) ? ((int) end($club_year_arr) + 1) : ((int) $club_year + 1);
+    $xoopsTpl->assign('next_year', $next_year);
 
     $clubs = Club_main::get_all($club_year, $club_seme, '', true);
     $xoopsTpl->assign('clubs', $clubs);
+    $xoopsTpl->assign('clubs_count', count($clubs));
 
     $club_ys_arr = Club_main::get_clubs_ys();
     $xoopsTpl->assign('club_ys_arr', $club_ys_arr);
@@ -96,10 +99,10 @@ function save_club_officer($club_year, $club_seme, $club, $copy_from_ys = '', $c
                 $data_arr[$class][$i] = $uid_name;
             }
         } else {
-            if ($val and is_integer($val)) {
-                $uid_name = \XoopsUser::getUnameFromId($val, 1);
+            if ($val and ctype_digit((string) $val)) {
+                $uid_name = \XoopsUser::getUnameFromId((int) $val, 1);
                 if (empty($uid_name)) {
-                    $uid_name = \XoopsUser::getUnameFromId($val, 0);
+                    $uid_name = \XoopsUser::getUnameFromId((int) $val, 0);
                 }
                 $data_arr[$class][0] = $uid_name;
             }
@@ -127,7 +130,9 @@ function save_club_officer($club_year, $club_seme, $club, $copy_from_ys = '', $c
                 // 取得該生原先的報名志願序
                 $choice_arr = Club_choice::get($stu['apply_id']);
                 foreach ($choice_arr as $choice) {
-                    Club_choice::store($apply_id, $clubs_id[$choice['club_id']], $choice['choice_sort'], $choice['choice_result']);
+                    if (isset($clubs_id[$choice['club_id']])) {
+                        Club_choice::store($apply_id, $clubs_id[$choice['club_id']], $choice['choice_sort'], $choice['choice_result']);
+                    }
                 }
             }
         }
@@ -164,7 +169,7 @@ switch ($op) {
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('now_op', $op);
 $xoTheme->addStylesheet('/modules/tadtools/css/font-awesome/css/font-awesome.css');
-if ($_SEESION['bootstrap'] == 4) {
+if (($_SESSION['bootstrap'] ?? 0) == 4) {
     $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm4.css');
 } else {
     $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm3.css');

@@ -261,17 +261,22 @@ class Club_apply
 
         $myts = \MyTextSanitizer::getInstance();
 
-        $apply_id = (int) $_POST['apply_id'];
-        $stu_id = (int) $_POST['stu_id'];
+        $apply_id = (int) ($_POST['apply_id'] ?? $apply_id);
+        $orig     = self::get($apply_id);
+        if (empty($orig)) {
+            return 0;
+        }
+        Tools::chk_apply_power(__FILE__, __LINE__, 'update', $orig['stu_id']);
+        $stu_id = (int) ($_POST['stu_id'] ?? $orig['stu_id']);
         Tools::chk_apply_power(__FILE__, __LINE__, 'update', $stu_id);
 
-        $stu_name = addslashes($_POST['stu_name']);
-        $stu_grade = (int) $_POST['stu_grade'];
-        $stu_class = (int) $_POST['stu_class'];
-        $stu_seat_no = (int) $_POST['stu_seat_no'];
-        $stu_no = addslashes($_POST['stu_no']);
-        $apply_year = (int) $_POST['apply_year'];
-        $apply_seme = (int) $_POST['apply_seme'];
+        $stu_name    = addslashes((string) ($_POST['stu_name'] ?? ''));
+        $stu_grade   = (int) ($_POST['stu_grade'] ?? 0);
+        $stu_class   = (int) ($_POST['stu_class'] ?? 0);
+        $stu_seat_no = (int) ($_POST['stu_seat_no'] ?? 0);
+        $stu_no      = addslashes((string) ($_POST['stu_no'] ?? ''));
+        $apply_year  = (int) ($_POST['apply_year'] ?? 0);
+        $apply_seme  = (int) ($_POST['apply_seme'] ?? 0);
         //取得使用者編號
         $stu_uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
         $apply_time = date("Y-m-d H:i:s", xoops_getUserTimestamp(time()));

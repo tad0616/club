@@ -3,14 +3,14 @@
 
 
 <div class="my-border">
-<{if $setup.stu_start_sign.0 and $setup.stu_stop_sign.0}>
+<{if ($setup.stu_start_sign.0|default:'') and ($setup.stu_stop_sign.0|default:'')}>
     <ol>
         <{if $stu_edit_able|default:false}>
-            <li>選填時間為 <{$setup.stu_start_sign.0}> 至 <{$setup.stu_stop_sign.0}> 止</li>
+            <li>選填時間為 <{$setup.stu_start_sign.0|default:''|escape}> 至 <{$setup.stu_stop_sign.0|default:''|escape}> 止</li>
         <{else}>
-            <li>目前無法排序選填，選填時間為 <{$setup.stu_start_sign.0}> 至 <{$setup.stu_stop_sign.0}> 止</li>
+            <li>目前無法排序選填，選填時間為 <{$setup.stu_start_sign.0|default:''|escape}> 至 <{$setup.stu_stop_sign.0|default:''|escape}> 止</li>
         <{/if}>
-        <{if 'update'|have_club_power}>
+        <{if $club_power.update|default:false}>
             <li>目前允許<{$stu_can_apply_grade_txt|default:''}>年級學生選填，共計 <{$stu_count|default:''}> 人</li>
             <{if $not_chosen_yet_count > 0}>
                 <li>目前已有 <{$chosen_count|default:''}> 人自行完成社團志願選填，尚有
@@ -18,10 +18,24 @@
                 </li>
                 <{if !$stu_edit_able}>
                     <li>
-                    目前已結束學生的選填作業，但仍有 <{$not_chosen_yet_count|default:''}> 人未填，故請先進行 <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary btn-sm btn-xs" data-toggle="tooltip" title="替 <{$not_chosen_yet_count|default:''}> 位尚未完成填寫志願序的學生進行隨機亂數選填"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</a>
+                    目前已結束學生的選填作業，但仍有 <{$not_chosen_yet_count|default:''}> 人未填，故請先進行
+                    <form action="index.php" method="post" style="display:inline;">
+                        <input type="hidden" name="op" value="batch_apply">
+                        <input type="hidden" name="year" value="<{$year|default:''}>">
+                        <input type="hidden" name="seme" value="<{$seme|default:''}>">
+                        <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
+                        <button type="submit" class="btn btn-primary btn-sm btn-xs" data-toggle="tooltip" title="替 <{$not_chosen_yet_count|default:''}> 位尚未完成填寫志願序的學生進行隨機亂數選填"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</button>
+                    </form>
                     以確保所有學生都有選填志願。</li>
                 <{elseif $clubs_not_ok_sum > 0}>
-                    <li>目前已全數完成選填，共計 <{$chosen_count|default:''}> 人，可開始進行 <a href="index.php?op=choice_result_all_random&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-sm btn-xs btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"><i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</a>。</li>
+                    <li>目前已全數完成選填，共計 <{$chosen_count|default:''}> 人，可開始進行
+                    <form action="index.php" method="post" style="display:inline;">
+                        <input type="hidden" name="op" value="choice_result_all_random">
+                        <input type="hidden" name="year" value="<{$year|default:''}>">
+                        <input type="hidden" name="seme" value="<{$seme|default:''}>">
+                        <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
+                        <button type="submit" class="btn btn-sm btn-xs btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"><i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</button>
+                    </form>。</li>
                 <{/if}>
             <{/if}>
 
@@ -34,7 +48,7 @@
 </div>
 
 <div class="row" style="margin:10px auto;">
-    <{if 'search_stu'|have_club_power}>
+    <{if $club_power.search_stu|default:false}>
         <div class="col-md-5">
             <form action="index.php" method="post">
                 <div class="input-group">
@@ -52,22 +66,34 @@
         </div>
     <{/if}>
     <div class="col-md-7 text-right" >
-        <{if 'create'|have_club_power}>
+        <{if $club_power.create|default:false}>
             <a href="<{$xoops_url}>/modules/club/index.php?op=club_main_create" class="btn btn-info"><i class="fa fa-plus"></i> 新增社團</a>
         <{/if}>
-        <{if 'import'|have_apply_power and $not_chosen_yet_count!=0 and $chosen_count!=0}>
+        <{if ($apply_power.import|default:false) and ($not_chosen_yet_count|default:0)!=0 and ($chosen_count|default:0)!=0}>
             <{if $stu_edit_able|default:false}>
-                <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>" class="btn btn-primary disabled"  ><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填（<{$setup.stu_stop_sign.0}>後啟用）</a>
+                <button type="button" class="btn btn-primary disabled" disabled><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填（<{$setup.stu_stop_sign.0|default:''|escape}>後啟用）</button>
             <{else}>
-                <a href="index.php?op=batch_apply&year=<{$year|default:''}>&seme=<{$seme|default:''}>&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary" data-toggle="tooltip" title="替 <{$not_chosen_yet_count|default:''}> 位尚未完成填寫志願序的學生進行隨機亂數選填"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</a>
+                <form action="index.php" method="post" style="display:inline;">
+                    <input type="hidden" name="op" value="batch_apply">
+                    <input type="hidden" name="year" value="<{$year|default:''}>">
+                    <input type="hidden" name="seme" value="<{$seme|default:''}>">
+                    <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
+                    <button type="submit" class="btn btn-primary" data-toggle="tooltip" title="替 <{$not_chosen_yet_count|default:''}> 位尚未完成填寫志願序的學生進行隨機亂數選填"><i class="fa fa-random" aria-hidden="true"></i> 替<{$not_chosen_yet_count|default:''}>位學生批次亂數選填</button>
+                </form>
             <{/if}>
-        <{elseif 'update'|have_club_power and $not_chosen_yet_count==0 and $clubs_not_ok_sum!=0 and !$stu_edit_able}>
-            <a href="index.php?op=choice_result_all_random&XOOPS_TOKEN_REQUEST=<{$xoops_token|default:''}>" class="btn btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"><i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</a>
+        <{elseif ($club_power.update|default:false) and ($not_chosen_yet_count|default:0)==0 and ($clubs_not_ok_sum|default:0)!=0 and !$stu_edit_able|default:false}>
+            <form action="index.php" method="post" style="display:inline;">
+                <input type="hidden" name="op" value="choice_result_all_random">
+                <input type="hidden" name="year" value="<{$year|default:''}>">
+                <input type="hidden" name="seme" value="<{$seme|default:''}>">
+                <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
+                <button type="submit" class="btn btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"><i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</button>
+            </form>
         <{/if}>
     </div>
 </div>
 
-<{if 'download'|have_club_power and !$stu_edit_able}>
+<{if ($club_power.download|default:false) and !$stu_edit_able|default:false}>
     <div class="row" style="margin:10px auto;">
         <div class="col-md-12 text-right">
             <a href="<{$xoops_url}>/modules/club/excel_list_by_club.php?year=<{$year|default:''}>&seme=<{$seme|default:''}>" class="btn btn-info"><i class="fa fa-download"></i> 各社團名單</a>
@@ -94,7 +120,7 @@
                 <th class="no c">授課教師</th>
                 <!--地點-->
                 <th class="no c">地點</th>
-                <{if 'update'|have_club_power}>
+                <{if $club_power.update|default:false}>
                     <th class="no c"><{$smarty.const._TAD_FUNCTION}></th>
                 <{/if}>
             </tr>
@@ -107,7 +133,7 @@
                     <td class="no"><{$data.club_year}>-<{$data.club_seme}></td>
                     <!--社團名稱-->
                     <td>
-                        <a href="<{$xoops_url}>/modules/club/index.php?club_id=<{$data.club_id}>" <{if $choice1.$club_id > $data.club_num and ($not_chosen_yet_count or $clubs_not_ok_sum) }>style="color:red;"<{/if}>>
+                        <a href="<{$xoops_url}>/modules/club/index.php?club_id=<{$data.club_id}>" <{if ($choice1.$club_id|default:0) > $data.club_num and (($not_chosen_yet_count|default:0) or ($clubs_not_ok_sum|default:0)) }>style="color:red;"<{/if}>>
                         <{$data.club_title}>
                         </a>
                     </td>
@@ -115,20 +141,20 @@
                     <!--上課人數-->
                     <td class="no c"><{$data.club_num}></td>
                     <!--第一志願數-->
-                    <td class="no c"><{$choice1.$club_id}></td>
+                    <td class="no c"><{$choice1.$club_id|default:''}></td>
                     <!--已正取數-->
-                    <td class="no c"><{$clubs_ok_num.$club_id}></td>
+                    <td class="no c"><{$clubs_ok_num.$club_id|default:''}></td>
                     <!--授課教師-->
                     <td><{$data.club_tea_name}></td>
                     <!--地點-->
                     <td><{$data.club_place}></td>
-                    <{if 'update'|have_club_power}>
+                    <{if $club_power.update|default:false}>
                         <td class="no">
-                            <{if !$choice1.$club_id and !$clubs_ok_num.$club_id}>
+                            <{if !($choice1.$club_id|default:0) and !($clubs_ok_num.$club_id|default:0)}>
                                 <a href="javascript:club_main_destroy_func(<{$data.club_id}>);" class="btn btn-sm btn-danger" title="<{$smarty.const._TAD_DEL}>"><i class="fa fa-trash"></i></a>
                             <{/if}>
                             <a href="<{$xoops_url}>/modules/club/index.php?op=club_main_edit&club_id=<{$data.club_id}>" class="btn btn-sm btn-warning" title="<{$smarty.const._TAD_EDIT}>"><i class="fa fa-pencil"></i></a>
-                            <{if 'download'|have_club_power}>
+                            <{if $club_power.download|default:false}>
                                 <a href="<{$xoops_url}>/modules/club/excel_club_stu.php?club_id=<{$data.club_id}>" class="btn btn-sm btn-primary" data-toggle="tooltip" title="下載「<{$data.club_title}>」的點名表"><i class="fa fa-users"></i></a>
                                 <a href="<{$xoops_url}>/modules/club/excel_score_import.php?club_id=<{$data.club_id}>" class="btn btn-sm btn-warning" data-toggle="tooltip" title="下載「<{$data.club_title}>」的成績匯入檔"><i class="fa fa-download"></i></a>
                             <{/if}>
@@ -141,7 +167,21 @@
     </table>
 <{/if}>
 
+<{if $club_power.destroy|default:false}>
+<form id="club_main_destroy_form" action="<{$action|default:'index.php'|escape}>" method="post" style="display:none;">
+    <input type="hidden" name="op" value="club_main_destroy">
+    <input type="hidden" name="club_id" id="club_main_destroy_id" value="">
+    <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
+</form>
+<{/if}>
+
 <script type="text/javascript">
+    function club_main_destroy_func(club_id) {
+        if (confirm('確定要刪除此社團嗎？')) {
+            $('#club_main_destroy_id').val(club_id);
+            $('#club_main_destroy_form').submit();
+        }
+    }
     $(document).ready(function() {
         $('[data-toggle="tooltip"]').tooltip();
     });

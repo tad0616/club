@@ -35,5 +35,9 @@ function xoops_module_update_club($module, $old_version)
     if (Update::chk_dc_sort()) {
         Update::go_dc_sort();
     }
+
+    // 補齊查詢效能索引
+    Update::ensure_indexes();
+
     return true;
 }

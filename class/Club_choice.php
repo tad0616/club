@@ -35,7 +35,7 @@ class Club_choice
         global $xoopsTpl, $xoopsModuleConfig;
 
         // 可選填年級
-        $stu_can_apply_grade     = explode(';', str_replace([' ', '；'], ['', ';'], $xoopsModuleConfig['stu_can_apply_grade']));
+        $stu_can_apply_grade     = explode(';', str_replace([' ', '；'], ['', ';'], (string) ($xoopsModuleConfig['stu_can_apply_grade'] ?? '')));
         $stu_can_apply_grade_txt = implode('、', (array) $stu_can_apply_grade);
 
         $stu_id = (empty($stu_id) or !empty($_SESSION['stu_id'])) ? ($_SESSION['stu_id'] ?? 0) : $stu_id;
@@ -61,7 +61,7 @@ class Club_choice
         $xoopsTpl->assign('mode', $mode);
         $xoopsTpl->assign('clubs', $clubs);
 
-        $apply_id = $apply['apply_id'];
+        $apply_id = !empty($apply['apply_id']) ? (int) $apply['apply_id'] : 0;
 
         if (empty($apply_id)) {
             if (!empty($_SESSION['stu_id'])) {
@@ -70,7 +70,7 @@ class Club_choice
                 $apply_id = Club_apply::store($stu_id, $year, $seme, $stu['stu_name'], $stu['stu_grade'], $stu['stu_class'], $stu['stu_seat_no'], $stu['stu_no']);
             }
             $apply    = Club_apply::get('', $stu_id, $year, $seme);
-            $apply_id = $apply['apply_id'];
+            $apply_id = !empty($apply['apply_id']) ? (int) $apply['apply_id'] : 0;
         }
         $xoopsTpl->assign('apply', $apply);
         $xoopsTpl->assign('apply_id', $apply_id);
@@ -101,16 +101,18 @@ class Club_choice
             $all['club_id']  = $club_id  = (int) $all['club_id'];
             if (isset($clubs[$club_id]['club_title'])) {
                 $all['choice_sort']   = (int) $all['choice_sort'];
-                $all['club_title']    = $myts->htmlSpecialChars($clubs[$club_id]['club_title']);
-                $all['choice_result'] = $myts->htmlSpecialChars($all['choice_result']);
-                $all['club_score']    = $myts->htmlSpecialChars($all['club_score']);
-                $all['score_date']    = $myts->htmlSpecialChars($all['score_date']);
+                $all['club_title']    = $myts->htmlSpecialChars((string) $clubs[$club_id]['club_title']);
+                $all['choice_result'] = $myts->htmlSpecialChars((string) ($all['choice_result'] ?? ''));
+                $all['club_score']    = $myts->htmlSpecialChars((string) ($all['club_score'] ?? ''));
+                $all['score_date']    = $myts->htmlSpecialChars((string) ($all['score_date'] ?? ''));
             } else {
                 $all['choice_sort']   = '錯誤';
-                $all['club_title']    = $myts->htmlSpecialChars($all_clubs[$club_id]['club_title']) . "（僅限" . implode('、', (array) $all_clubs[$club_id]['club_grade']) . "年級報名）";
+                $raw_title            = isset($all_clubs[$club_id]['club_title']) ? (string) $all_clubs[$club_id]['club_title'] : "#{$club_id}";
+                $raw_grades           = isset($all_clubs[$club_id]['club_grade']) ? (array) $all_clubs[$club_id]['club_grade'] : [];
+                $all['club_title']    = $myts->htmlSpecialChars($raw_title) . "（僅限" . implode('、', $raw_grades) . "年級報名）";
                 $all['choice_result'] = 'X';
                 $all['club_score']    = 'X';
-                $all['score_date']    = $myts->htmlSpecialChars($all['score_date']);
+                $all['score_date']    = $myts->htmlSpecialChars((string) ($all['score_date'] ?? ''));
 
             }
 
@@ -141,14 +143,19 @@ class Club_choice
     public static function store($apply_id, $club_id, $choice_sort = 0, $choice_result = '')
     {
         global $xoopsDB, $xoopsUser;
-        Tools::chk_apply_power(__FILE__, __LINE__, 'store', $_SESSION['stu_id']);
+        $apply_id = (int) $apply_id;
+        $stu_id   = $_SESSION['stu_id'] ?? 0;
+        if (empty($_SESSION['club_adm']) && empty($_SESSION['officer']) && $apply_id > 0) {
+            $apply  = Club_apply::get($apply_id);
+            $stu_id = !empty($apply['stu_id']) ? (int) $apply['stu_id'] : 0;
+        }
+        Tools::chk_apply_power(__FILE__, __LINE__, 'store', $stu_id);
 
         $myts = \MyTextSanitizer::getInstance();
 
-        $apply_id      = (int) $apply_id;
         $club_id       = (int) $club_id;
         $choice_sort   = (int) $choice_sort;
-        $choice_result = addslashes($choice_result);
+        $choice_result = addslashes((string) $choice_result);
 
         $sql = "insert into `" . $xoopsDB->prefix("club_choice") . "` (
             `apply_id`,
@@ -318,24 +325,26 @@ class Club_choice
         $xoopsTpl->assign('year', $year);
         $xoopsTpl->assign('seme', $seme);
         // 可選填年級
-        $stu_can_apply_grade    = explode(';', str_replace([' ', '；'], ['', ';'], $xoopsModuleConfig['stu_can_apply_grade']));
+        $stu_can_apply_grade    = explode(';', str_replace([' ', '；'], ['', ';'], (string) ($xoopsModuleConfig['stu_can_apply_grade'] ?? '')));
         $stu_id_arr             = Tools::get_school_year_stus_id($year, $stu_can_apply_grade);
         $chosen_stu             = self::get_chosen_stu($year, $seme);
         $stu_arr                = array_diff($stu_id_arr, $chosen_stu);
         $not_chosen_yet_stu_arr = [];
+        $not_chosen_class_count = [];
+        $not_data               = [];
 
         if ($only_stu_id) {
             return $stu_arr;
         }
         $not_chosen_yet_count = 0;
+        $stus_map             = Tools::get_stus_by_ids($stu_arr, $year);
         foreach ($stu_arr as $stu_id) {
-
-            $stu         = Tools::get_stu($stu_id, $year);
-            $stu_grade   = sprintf("%'.02d", $stu['stu_grade']);
-            $stu_class   = sprintf("%'.02d", $stu['stu_class']);
-            $stu_seat_no = (int) $stu['stu_seat_no'];
-            $key         = "{$stu_grade}-{$stu_class}";
+            $stu = $stus_map[(int) $stu_id] ?? null;
             if (!empty($stu)) {
+                $stu_grade   = sprintf("%'.02d", $stu['stu_grade']);
+                $stu_class   = sprintf("%'.02d", $stu['stu_class']);
+                $stu_seat_no = (int) $stu['stu_seat_no'];
+                $key         = "{$stu_grade}-{$stu_class}";
                 $not_chosen_yet_stu_arr[$key][$stu_seat_no] = $stu;
                 $not_chosen_yet_count++;
             } else {
@@ -344,8 +353,12 @@ class Club_choice
         }
 
         ksort($not_chosen_yet_stu_arr);
+        foreach ($not_chosen_yet_stu_arr as $class_key => $class_stus) {
+            $not_chosen_class_count[$class_key] = count($class_stus);
+        }
         $xoopsTpl->assign('not_data', $not_data);
         $xoopsTpl->assign('not_chosen_yet_stu_arr', $not_chosen_yet_stu_arr);
+        $xoopsTpl->assign('not_chosen_class_count', $not_chosen_class_count);
         $xoopsTpl->assign('not_chosen_yet_count', $not_chosen_yet_count);
     }
 
@@ -375,16 +388,22 @@ class Club_choice
                 //取得該生的志願資料
                 $apply = Club_apply::get('', $stu_id, $year, $seme);
 
-                $apply_id = $apply['apply_id'];
+                $apply_id = !empty($apply['apply_id']) ? (int) $apply['apply_id'] : 0;
                 // 若沒申請過
                 if (empty($apply_id)) {
                     // 取得該生詳細資料
                     $stu = Tools::get_stu($stu_id, $year);
+                    if (empty($stu)) {
+                        continue;
+                    }
                     // 產生申請資料
                     $apply_id = Club_apply::store($stu_id, $year, $seme, $stu['stu_name'], $stu['stu_grade'], $stu['stu_class'], $stu['stu_seat_no'], $stu['stu_no']);
                     // 取得申請資料
                     $apply    = Club_apply::get('', $stu_id, $year, $seme);
-                    $apply_id = $apply['apply_id'];
+                    $apply_id = !empty($apply['apply_id']) ? (int) $apply['apply_id'] : 0;
+                }
+                if (empty($apply_id) || empty($apply)) {
+                    continue;
                 }
 
                 // 找出所有社團
@@ -448,8 +467,9 @@ class Club_choice
         $apply_id      = (int) $apply_id;
         $val           = addslashes((string) $val);
         $sql           = "select club_id from `" . $xoopsDB->prefix("club_choice") . "` where apply_id='{$apply_id}' and choice_result='{$val}'";
-        $result        = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
-        list($club_id) = $xoopsDB->fetchRow($result);
+        $result  = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $row     = $xoopsDB->fetchRow($result);
+        $club_id = is_array($row) ? $row[0] : 0;
         return $club_id;
     }
 
@@ -458,39 +478,63 @@ class Club_choice
     {
         global $xoopsDB, $xoopsTpl;
         Tools::chk_apply_power(__FILE__, __LINE__, 'index');
-        $apply_arr        = Club_apply::get_all($year, $seme);
-        $no_result_yet    = $not_chosen    = [];
-        $clubs_not_ok_sum = 0;
+        $apply_arr             = Club_apply::get_all($year, $seme);
+        $no_result_yet         = [];
+        $no_result_class_count = [];
+        $not_chosen            = [];
+        $not_data              = [];
+        $clubs_not_ok_sum      = 0;
+
+        // 一次批次查出當學期所有報名者的志願筆數與是否正取，避免 2N+1 查詢
+        $has_choice_map = [];
+        $has_ok_map     = [];
+        if (!empty($apply_arr)) {
+            $apply_ids_sql = implode(',', array_map('intval', array_keys($apply_arr)));
+            $sql           = "select `apply_id`, count(*) as cnt, sum(case when `choice_result`='正取' then 1 else 0 end) as ok_cnt
+                from `" . $xoopsDB->prefix("club_choice") . "`
+                where `apply_id` in ({$apply_ids_sql})
+                group by `apply_id`";
+            $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            while ($row = $xoopsDB->fetchArray($result)) {
+                $aid                  = (int) $row['apply_id'];
+                $has_choice_map[$aid] = ((int) $row['cnt']) > 0;
+                $has_ok_map[$aid]     = ((int) $row['ok_cnt']) > 0;
+            }
+        }
+
         foreach ($apply_arr as $apply_id => $stu) {
-            $choice = self::get_all($apply_id);
-            if (empty($choice)) {
+            $aid        = (int) $apply_id;
+            $has_choice = !empty($has_choice_map[$aid]);
+            if (!$has_choice) {
                 $not_chosen[] = $stu;
             }
 
-            $club_id = self::get_choice_result($apply_id, '正取');
-            if (empty($club_id)) {
-                $stu_grade   = sprintf("%'.02d", $stu['stu_grade']);
-                $stu_class   = sprintf("%'.02d", $stu['stu_class']);
-                $stu_seat_no = (int) $stu['stu_seat_no'];
-                $key         = "{$stu_grade}-{$stu_class}";
+            if (empty($has_ok_map[$aid])) {
                 if (!empty($stu)) {
-                    if (!empty($choice)) {
+                    $stu_grade   = sprintf("%'.02d", $stu['stu_grade']);
+                    $stu_class   = sprintf("%'.02d", $stu['stu_class']);
+                    $stu_seat_no = (int) $stu['stu_seat_no'];
+                    $key         = "{$stu_grade}-{$stu_class}";
+                    if ($has_choice) {
                         $no_result_yet[$key][$stu_seat_no] = $stu;
                         $clubs_not_ok_sum++;
                     }
                 } else {
-                    $not_data[] = $stu_id;
+                    $not_data[] = $apply_id;
                 }
             }
         }
 
         ksort($no_result_yet);
-        foreach ($no_result_yet as &$v) {
+        foreach ($no_result_yet as $class_key => &$v) {
             ksort($v);
+            $no_result_class_count[$class_key] = count($v);
         }
+        unset($v);
 
         $xoopsTpl->assign('not_chosen', $not_chosen);
         $xoopsTpl->assign('no_result_yet', $no_result_yet);
+        $xoopsTpl->assign('no_result_class_count', $no_result_class_count);
         $xoopsTpl->assign('clubs_not_ok_sum', $clubs_not_ok_sum);
         $xoopsTpl->assign('not_data', $not_data);
         $xoopsTpl->assign('year', $year);
@@ -539,9 +583,8 @@ class Club_choice
             // echo "<h2>第 $i 志願</h2>";
             foreach ($clubs as $club_id => $club) {
 
-                // 找出欲錄取總人數
-                $club     = Club_main::get($club_id);
-                $club_num = $club['club_num'];
+                // 找出欲錄取總人數（直接使用已載入的 $clubs，避免重複查詢）
+                $club_num = (int) $club['club_num'];
 
                 // 先已經錄取的人數
                 $ok_num = self::choice_result_ok($club_id, true);

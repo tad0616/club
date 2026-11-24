@@ -1,5 +1,5 @@
 <!--套用formValidator驗證機制-->
-<form action="<{$smarty.server.PHP_SELF}>" method="post" id="myForm" enctype="multipart/form-data" class="form-horizontal">
+<form action="<{$action|default:'index.php'|escape}>" method="post" id="myForm" enctype="multipart/form-data" class="form-horizontal">
 
     <!--社團名稱-->
     <div class="form-group row mb-3">
@@ -7,7 +7,7 @@
             社團名稱
         </label>
         <div class="col-md-4">
-            <input type="text" name="club_title" id="club_title" class="form-control validate[required]" value="<{$club_title|default:''}>" placeholder="社團名稱">
+            <input type="text" name="club_title" id="club_title" class="form-control validate[required]" value="<{$club_title|default:''|escape}>" placeholder="社團名稱">
         </div>
 
         <!--授課教師-->
@@ -15,7 +15,7 @@
             授課教師
         </label>
         <div class="col-md-4">
-            <input type="text" name="club_tea_name" id="club_tea_name" class="form-control " value="<{$club_tea_name|default:''}>" placeholder="授課教師">
+            <input type="text" name="club_tea_name" id="club_tea_name" class="form-control " value="<{$club_tea_name|default:''|escape}>" placeholder="授課教師">
         </div>
     </div>
 
@@ -61,7 +61,7 @@
             地點
         </label>
         <div class="col-md-4">
-            <input type="text" name="club_place" id="club_place" class="form-control " value="<{$club_place|default:''}>" placeholder="地點">
+            <input type="text" name="club_place" id="club_place" class="form-control " value="<{$club_place|default:''|escape}>" placeholder="地點">
         </div>
     </div>
 
@@ -73,8 +73,8 @@
         <div class="col-md-10">
             <{foreach from=$stu_can_apply_grade item=grade}>
                 <div class="form-check form-check-inline checkbox-inline">
-                    <label class="form-check-label" for="club_grade_<{$grade|default:''}>">
-                        <input class="form-check-input validate[required]" type="checkbox" name="club_grade[]" id="club_grade_<{$grade|default:''}>" value="<{$grade|default:''}>" <{if $grade|in_array:$club_grade}>checked<{/if}>> <{$grade|default:''}> 年級
+                    <label class="form-check-label" for="club_grade_<{$grade|default:''|escape}>">
+                        <input class="form-check-input validate[required]" type="checkbox" name="club_grade[]" id="club_grade_<{$grade|default:''|escape}>" value="<{$grade|default:''|escape}>" <{if isset($club_grade_map.$grade)}>checked<{/if}>> <{$grade|default:''|escape}> 年級
                     </label>
                 </div>
             <{/foreach}>
@@ -101,7 +101,7 @@
             備註
         </label>
         <div class="col-md-10">
-            <textarea name="club_note" rows=3 id="club_note" class="form-control " placeholder="備註"><{$club_note|default:''}></textarea>
+            <textarea name="club_note" rows=3 id="club_note" class="form-control " placeholder="備註"><{$club_note|default:''|escape}></textarea>
         </div>
     </div>
 

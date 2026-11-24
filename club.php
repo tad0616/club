@@ -33,8 +33,11 @@ $club_id = Request::getInt('club_id');
 $year    = \XoopsModules\Club\Tools::get_club_year();
 $seme    = \XoopsModules\Club\Tools::get_club_seme();
 
-// 刪除動作需檢查 token
+// 刪除動作僅接受 POST 並檢查 token
 if ('club_main_destroy' === $op) {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        redirect_header('club.php', 3, _TAD_PERMISSION_DENIED);
+    }
     Utility::xoops_security_check(__FILE__, __LINE__, 'club.php');
 }
 
@@ -97,5 +100,6 @@ $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, 
 $xoopsTpl->assign('now_op', $op);
 // 供 GET 連結使用的 token
 $xoopsTpl->assign('xoops_token', \XoopsModules\Club\Tools::get_url_token());
+\XoopsModules\Club\Tools::assign_power_vars();
 $xoTheme->addStylesheet(XOOPS_URL . '/modules/club/css/module.css');
 require_once XOOPS_ROOT_PATH . '/footer.php';
