@@ -1,15 +1,16 @@
 <{if $club_power.view_ok|default:false}>
     <{if $apply_power.import|default:false}>
-        <div class="pull-right float-right">
+        <div class="float-end">
             <{if $club_power.download|default:false}>
                 <div style="margin-bottom:4px;">
-                    <a href="<{$xoops_url}>/modules/club/excel_club_stu.php?club_id=<{$club_id|default:''}>" class="btn btn-sm btn-primary" data-toggle="tooltip" title="下載「<{$club_title|default:''}>」的點名表"><i class="fa fa-users"></i> 下載點名表</a>
-                    <a href="<{$xoops_url}>/modules/club/excel_score_import.php?club_id=<{$club_id|default:''}>" class="btn btn-sm btn-warning" data-toggle="tooltip" title="下載「<{$club_title|default:''}>」的成績匯入檔"><i class="fa fa-download"></i> 下載成績匯入檔</a>
+                    <a href="<{$xoops_url}>/modules/club/excel_club_stu.php?club_id=<{$club_id|default:''}>" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="下載「<{$club_title|default:''}>」的點名表"><i class="fa fa-users" aria-hidden="true"></i> 下載點名表</a>
+                    <a href="<{$xoops_url}>/modules/club/excel_score_import.php?club_id=<{$club_id|default:''}>" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="下載「<{$club_title|default:''}>」的成績匯入檔"><i class="fa fa-download" aria-hidden="true"></i> 下載成績匯入檔</a>
                 </div>
             <{/if}>
 
-            <form action="index.php" method="post" class="form-inline"  enctype="multipart/form-data">
-                <input type="file"  name="scorefile" class="form-control" id="scorefile" placeholder="請選擇 xlsx 檔">
+            <form action="index.php" method="post" class="d-flex align-items-center gap-2" enctype="multipart/form-data">
+                <label for="scorefile" class="visually-hidden">選擇成績匯入檔（xlsx）</label>
+                <input type="file" name="scorefile" class="form-control" id="scorefile" accept=".xlsx" placeholder="請選擇 xlsx 檔">
                 <input type="hidden" name="club_id" value="<{$club_id|default:''}>">
                 <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
                 <button type="submit" name="op" value="import_score" class="btn btn-info">匯入成績</button>
@@ -21,15 +22,16 @@
     </h3>
 
     <table class="table table-striped table-hover" style="background:white;margin:20px auto;">
+        <caption class="visually-hidden"><{$club_title|default:''}>正取社員一覽表</caption>
         <thead>
-            <tr class="info">
-                <th></th>
-                <th>班級</th>
-                <th>座號</th>
-                <th>姓名</th>
-                <th>志願序</th>
-                <th>成績</th>
-                <th>功能</th>
+            <tr class="table-info">
+                <th scope="col">序號</th>
+                <th scope="col">班級</th>
+                <th scope="col">座號</th>
+                <th scope="col">姓名</th>
+                <th scope="col">志願序</th>
+                <th scope="col">成績</th>
+                <th scope="col">功能</th>
             </tr>
         </thead>
 
@@ -49,7 +51,7 @@
                         <input type="hidden" name="club_id" value="<{$club_id|default:''}>">
                         <input type="hidden" name="to" value="clubTab1">
                         <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
-                        <button type="submit" style="border:0;background:none;padding:0;cursor:pointer;"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></button>
+                        <button type="submit" style="border:0;background:none;padding:4px;cursor:pointer;" aria-label="取消「<{$stu.stu_name|escape}>」的正取"><img src="images/multiply.png" alt="取消「<{$stu.stu_name|escape}>」的正取" data-bs-toggle="tooltip" title="點我取消正取"></button>
                     </form>
                 </td>
             </tr>

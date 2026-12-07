@@ -23,7 +23,10 @@ function xoops_module_uninstall_club($module)
     global $xoopsDB;
     $date = date("Ymd");
 
-    rename(XOOPS_ROOT_PATH . "/uploads/club", XOOPS_ROOT_PATH . "/uploads/club_bak_{$date}");
+    $upload_dir = XOOPS_ROOT_PATH . '/uploads/club';
+    if (is_dir($upload_dir)) {
+        rename($upload_dir, XOOPS_ROOT_PATH . "/uploads/club_bak_{$date}");
+    }
 
     return true;
 }

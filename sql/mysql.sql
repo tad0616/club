@@ -13,7 +13,7 @@ CREATE TABLE `club_apply` (
   PRIMARY KEY  (`apply_id`),
   KEY `idx_club_apply_ys_stu` (`apply_year`,`apply_seme`,`stu_id`),
   KEY `idx_club_apply_stu` (`stu_id`)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB;
 
 CREATE TABLE `club_choice` (
   `apply_id` mediumint(9) unsigned COMMENT '填寫者編號',
@@ -25,7 +25,7 @@ CREATE TABLE `club_choice` (
   PRIMARY KEY  (`apply_id`,`club_id`,`choice_sort`),
   KEY `idx_club_choice_club_result` (`club_id`,`choice_result`(50)),
   KEY `idx_club_choice_club_sort` (`club_id`,`choice_sort`)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB;
 
 CREATE TABLE `club_data_center` (
   `mid` mediumint(9) unsigned NOT NULL AUTO_INCREMENT COMMENT '模組編號',
@@ -37,15 +37,16 @@ CREATE TABLE `club_data_center` (
   `col_id` varchar(50) NOT NULL COMMENT '辨識字串',
   `sort` mediumint(9) unsigned NOT NULL default 0 COMMENT '顯示順序',
   `update_time` datetime NOT NULL COMMENT '更新時間',
-  PRIMARY KEY (`mid`,`col_name`,`col_sn`,`data_name`,`data_sort`)
-) ENGINE=MyISAM;
+  PRIMARY KEY (`mid`,`col_name`,`col_sn`,`data_name`,`data_sort`),
+  KEY `idx_club_dc_lookup` (`col_name`,`data_name`,`col_sn`)
+) ENGINE=InnoDB;
 
 CREATE TABLE `club_main` (
   `club_id` smallint(6) unsigned NOT NULL auto_increment COMMENT '社團編號',
   `club_year` tinyint(3) unsigned default '0' COMMENT '學年',
   `club_seme` tinyint(3) unsigned default '0' COMMENT '學期',
   `club_title` varchar(255) default '' COMMENT '社團名稱',
-  `club_num` varchar(255) default '' COMMENT '上課人數',
+  `club_num` smallint(5) unsigned NOT NULL default '0' COMMENT '上課人數',
   `club_tea_name` varchar(255) default '' COMMENT '授課教師',
   `club_tea_uid` mediumint(9) unsigned default '0' COMMENT '教師uid',
   `club_desc` text COMMENT '課程說明',
@@ -54,4 +55,4 @@ CREATE TABLE `club_main` (
   `club_grade` set('1','2','3','4','5','6','7','8','9','10','11','12') NOT NULL DEFAULT '7,8',
   PRIMARY KEY  (`club_id`),
   KEY `idx_club_main_ys` (`club_year`,`club_seme`)
-) ENGINE=MyISAM;
+) ENGINE=InnoDB;

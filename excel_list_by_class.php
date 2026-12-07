@@ -33,7 +33,7 @@ $seme     = Request::getInt('seme', Tools::get_club_seme());
 
 Tools::chk_club_power(__FILE__, __LINE__, 'download');
 
-$stus            = Tools::get_stus($year);
+$stus            = Tools::get_stus($year, $seme);
 $scsModuleConfig = Tools::get_xoopsModuleConfig();
 $school_name     = (string) ($scsModuleConfig['school_name'] ?? '');
 $excel_title     = "{$year}-{$seme}{$school_name}社團結果依班級排列";

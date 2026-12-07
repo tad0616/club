@@ -1,6 +1,6 @@
 <h2 class="club"><{$year|default:''}>學年度第<{$seme|default:''}>學期尚未選填學生一覽</h2>
 
-<div class="text-right">
+<div class="text-end">
     <a href="index.php" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> 回社團一覽</a>
     <{if ($apply_power.import|default:false) and ($not_chosen_yet_count|default:0)!=0}>
         <form action="index.php" method="post" style="display:inline;">
@@ -14,13 +14,14 @@
 </div>
 
 <table class="table table-striped table-hover" style="background:white;margin:20px auto;">
+    <caption class="visually-hidden"><{$year|default:''}>學年度第<{$seme|default:''}>學期尚未選填學生一覽表</caption>
     <thead>
-        <tr class="info">
+        <tr class="table-info">
 
-            <th>
+            <th scope="col">
                 班級
             </th>
-            <th>
+            <th scope="col">
                 尚未選填者
             </th>
         </tr>

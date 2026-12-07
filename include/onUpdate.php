@@ -36,8 +36,14 @@ function xoops_module_update_club($module, $old_version)
         Update::go_dc_sort();
     }
 
+    // club_main.club_num 轉為整數型別
+    Update::ensure_club_num_int();
+
     // 補齊查詢效能索引
     Update::ensure_indexes();
+
+    // 資料表引擎轉換為 InnoDB
+    Update::ensure_innodb();
 
     return true;
 }

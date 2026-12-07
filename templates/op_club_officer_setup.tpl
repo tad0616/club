@@ -1,7 +1,8 @@
 <h2 class="club">
-    <form class="form-inline">
-        <div class="form-group row mb-3">
-            <select name="club_ys" id="club_ys" class="form-control" onchange="location.href='main.php?club_ys='+this.value">
+    <form class="d-inline-flex align-items-center gap-2">
+        <div>
+            <label for="club_ys" class="visually-hidden">選擇學年學期</label>
+            <select name="club_ys" id="club_ys" class="form-select" onchange="location.href='main.php?club_ys='+this.value">
                 <option value="">選學年學期</option>
                 <{if $club_year_arr|default:false}>
                     <{foreach from=$club_year_arr item=year}>
@@ -16,7 +17,7 @@
                 <{/if}>
             </select>
         </div>
-        <div class="form-group row mb-3">
+        <div>
             設定
         </div>
     </form>
@@ -27,16 +28,16 @@
 </div>
 
 <script type="text/javascript" src="<{$xoops_url}>/modules/tadtools/My97DatePicker/WdatePicker.js"></script>
-<form action="main.php" method="post" id="myForm" class="form-horizontal">
+<form action="main.php" method="post" id="myForm">
 
     <div class="row">
         <div class="col-md-4">
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-6 col-form-label text-sm-right control-label">
+            <div class="row mb-3 custom-gutter">
+                <label for="club_officer" class="col-md-6 col-form-label text-sm-end">
                     <{$club_year|default:''}>學年「社團承辦人」
                 </label>
                 <div class="col-md-6">
-                    <select class="form-control" name="club[officer]">
+                    <select class="form-select" id="club_officer" name="club[officer]">
                         <option value="">請選擇社團承辦人</option>
                         <{foreach from=$teachers key=uid item=teacher}>
                             <option value="<{$uid|default:''|escape}>" <{if ($setup.officer.0|default:'')==$uid}>selected<{/if}>><{$teacher.name|escape}>（<{$teacher.uname|escape}>）</option>
@@ -47,8 +48,8 @@
 
         </div>
         <div class="col-md-4">
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-5 col-form-label text-sm-right control-label">
+            <div class="row mb-3 custom-gutter">
+                <label for="stu_start_sign" class="col-md-5 col-form-label text-sm-end">
                     學生開始選填社團日期
                 </label>
                 <div class="col-md-7">
@@ -57,8 +58,8 @@
             </div>
         </div>
         <div class="col-md-4">
-            <div class="form-group row mb-3 custom-gutter">
-                <label class="col-md-5 col-form-label text-sm-right control-label">
+            <div class="row mb-3 custom-gutter">
+                <label for="stu_stop_sign" class="col-md-5 col-form-label text-sm-end">
                     學生結束選填社團日期
                 </label>
                 <div class="col-md-7">
@@ -69,8 +70,8 @@
     </div>
 
 
-    <div class="form-group row mb-3 custom-gutter">
-        <label class="col-md-2 col-form-label text-sm-right control-label">
+    <div class="row mb-3 custom-gutter">
+        <label for="club_date" class="col-md-2 col-form-label text-sm-end">
             <{$club_year|default:''}>學年社團上課日期<br>製作點名簿的日期列用<br>請用「;」隔開，如範例
         </label>
         <div class="col-md-10">
@@ -91,47 +92,35 @@
             </div>
             <div class="col-md-6">
                 <div class="input-group">
-                    <select name="copy_from_ys" class="custom-select form-select">
+                    <select name="copy_from_ys" id="copy_from_ys" class="form-select" aria-label="選擇複製來源學年學期">
                         <option value="">不複製社團資料</option>
                         <{foreach from=$club_ys_arr key=ys item=count}>
                             <option value="<{$ys|default:''}>">複製 <{$ys|default:''}> 的社團資料（共<{$count|default:''}>個）</option>
                         <{/foreach}>
                     </select>
 
-                    <div class="input-group-prepend input-group-addon">
-                        <div class="input-group-text">
-                            <div class="form-check">
-                                <input class="form-check-input mt-2" type="checkbox" id="copy_students" name="copy_students" value="1">
-                                <label class="form-check-label" for="copy_students">
-                                含學生資料
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-group-prepend input-group-addon">
-                        <span class="input-group-text">到<{$club_year|default:''}>學年第<{$club_seme|default:''}>學期</span>
-                    </div>
+                    <label class="input-group-text" for="copy_students">
+                        <input class="form-check-input mt-0 me-1" type="checkbox" id="copy_students" name="copy_students" value="1">
+                        含學生資料
+                    </label>
+                    <span class="input-group-text">到<{$club_year|default:''}>學年第<{$club_seme|default:''}>學期</span>
                 </div>
 
 
                 <{* <div class="input-group">
-                    <select name="copy_from_ys" class="form-control">
+                    <select name="copy_from_ys" id="copy_from_ys" class="form-select" aria-label="選擇複製來源學年學期">
                         <option value="">不複製社團資料</option>
                         <{foreach from=$club_ys_arr key=ys item=count}>
                             <option value="<{$ys|default:''}>">複製 <{$ys|default:''}> 的社團資料（共<{$count|default:''}>個）</option>
                         <{/foreach}>
                     </select>
-                    <div class="input-group-append input-group-addon">
-                        <div class="input-group-text">
-                            <label class="form-check-label">
-                                <input class="form-check-input" type="checkbox" name="copy_students" value="1">
-                                含學生資料
-                            </label>
-                        </div>
+                    <div class="input-group-text">
+                        <label class="form-check-label">
+                            <input class="form-check-input" type="checkbox" name="copy_students" value="1">
+                            含學生資料
+                        </label>
                     </div>
-                    <div class="input-group-append input-group-addon">
-                        <span class="input-group-text">到<{$club_year|default:''}>學年第<{$club_seme|default:''}>學期</span>
-                    </div>
+                    <span class="input-group-text">到<{$club_year|default:''}>學年第<{$club_seme|default:''}>學期</span>
                 </div> *}>
             </div>
         </div>

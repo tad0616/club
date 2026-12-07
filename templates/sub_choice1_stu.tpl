@@ -1,6 +1,6 @@
 <{if $apply_power.import|default:false}>
     <{if $ok_num < $club_num}>
-        <div class="pull-right float-right bar">
+        <div class="float-end bar">
             <form action="index.php" method="post" style="display:inline;">
                 <input type="hidden" name="op" value="choice_result_random">
                 <input type="hidden" name="club_id" value="<{$club_id|default:''}>">
@@ -14,14 +14,15 @@
     </h3>
 
     <table class="table table-striped table-hover" style="background:white;margin:20px auto;">
+        <caption class="visually-hidden">選填<{$club_title|default:''}>第一志願學生一覽表</caption>
         <thead>
-            <tr class="info">
-                <th></th>
-                <th>班級</th>
-                <th>座號</th>
-                <th>姓名</th>
-                <th>狀態</th>
-                <th>功能</th>
+            <tr class="table-info">
+                <th scope="col">序號</th>
+                <th scope="col">班級</th>
+                <th scope="col">座號</th>
+                <th scope="col">姓名</th>
+                <th scope="col">狀態</th>
+                <th scope="col">功能</th>
             </tr>
         </thead>
 
@@ -41,7 +42,7 @@
                             <input type="hidden" name="club_id" value="<{$club_id|default:''}>">
                             <input type="hidden" name="to" value="clubTab2">
                             <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
-                            <button type="submit" style="border:0;background:none;padding:0;cursor:pointer;"><img src="images/checked.png" alt="點我優先錄取" data-toggle="tooltip" title="點我優先錄取"></button>
+                            <button type="submit" style="border:0;background:none;padding:4px;cursor:pointer;" aria-label="優先錄取「<{$stu.stu_name|escape}>」"><img src="images/checked.png" alt="優先錄取「<{$stu.stu_name|escape}>」" data-bs-toggle="tooltip" title="點我優先錄取"></button>
                         </form>
                     <{else}>
                         <form action="index.php" method="post" style="display:inline;">
@@ -50,7 +51,7 @@
                             <input type="hidden" name="club_id" value="<{$club_id|default:''}>">
                             <input type="hidden" name="to" value="clubTab2">
                             <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
-                            <button type="submit" style="border:0;background:none;padding:0;cursor:pointer;"><img src="images/multiply.png" alt="點我取消正取" data-toggle="tooltip" title="點我取消正取"></button>
+                            <button type="submit" style="border:0;background:none;padding:4px;cursor:pointer;" aria-label="取消「<{$stu.stu_name|escape}>」的正取"><img src="images/multiply.png" alt="取消「<{$stu.stu_name|escape}>」的正取" data-bs-toggle="tooltip" title="點我取消正取"></button>
                         </form>
                     <{/if}>
                 </td>

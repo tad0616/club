@@ -84,6 +84,9 @@ class Tools
     public static function isStudent()
     {
         global $xoopsUser, $xoopsDB;
+        if (!$xoopsUser) {
+            return false;
+        }
         if ($xoopsUser->user_icq() == 'student') {
             $email     = $xoopsUser->email();
             $name      = $xoopsUser->name();
@@ -97,11 +100,10 @@ class Tools
             $stu_seat_no = 0;
             $stu_no      = '';
             if ($email) {
-                $email = addslashes($email);
-                $sql   = "select a.`stu_id`, b.`stu_seat_no`, a.`stu_no` from `" . $xoopsDB->prefix("scs_students") . "` as a
-                left join `" . $xoopsDB->prefix("scs_general") . "` as b on a.`stu_id` = b.`stu_id` and b.`school_year`='{$school_year}'
-                where a.`stu_email`='{$email}'";
-                $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+                $sql = 'SELECT a.`stu_id`, b.`stu_seat_no`, a.`stu_no` FROM `' . $xoopsDB->prefix('scs_students') . '` AS a
+                    LEFT JOIN `' . $xoopsDB->prefix('scs_general') . '` AS b ON a.`stu_id` = b.`stu_id` AND b.`school_year` = ?
+                    WHERE a.`stu_email` = ?';
+                $result = Utility::query($sql, 'is', [$school_year, (string) $email]);
                 $row    = $xoopsDB->fetchRow($result);
                 if (is_array($row)) {
                     list($stu_id, $stu_seat_no, $stu_no) = $row;
@@ -109,17 +111,17 @@ class Tools
             }
 
             if (empty($stu_id)) {
-                $name        = addslashes($name);
-                $stu_grade   = (int) $stu_grade;
-                $stu_class   = (int) $stu_class;
-                $sql = "select a.`stu_id`,b.`stu_seat_no`, a.`stu_no` from `" . $xoopsDB->prefix("scs_students") . "` as a
-                join `" . $xoopsDB->prefix("scs_general") . "` as b on a.`stu_id` = b.`stu_id`
-                where a.`stu_name`='{$name}' and b.`stu_grade`='{$stu_grade}' and b.`stu_class`='{$stu_class}' and b.`school_year`='{$school_year}'";
+                $raw_name  = (string) $name;
+                $stu_grade = (int) $stu_grade;
+                $stu_class = (int) $stu_class;
+                $sql       = 'SELECT a.`stu_id`, b.`stu_seat_no`, a.`stu_no` FROM `' . $xoopsDB->prefix('scs_students') . '` AS a
+                    JOIN `' . $xoopsDB->prefix('scs_general') . '` AS b ON a.`stu_id` = b.`stu_id`
+                    WHERE a.`stu_name` = ? AND b.`stu_grade` = ? AND b.`stu_class` = ? AND b.`school_year` = ?';
 
-                $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+                $result = Utility::query($sql, 'siii', [$raw_name, $stu_grade, $stu_class, $school_year]);
                 $total  = $xoopsDB->getRowsNum($result);
                 if ($total > 1) {
-                    redirect_header('index.php', 3, htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . " 共有 {$total} 筆同名資料，請設定學生電子郵件（OpenID用的Email）以便精確判斷。");
+                    redirect_header('index.php', 3, htmlspecialchars($raw_name, ENT_QUOTES, 'UTF-8') . " 共有 {$total} 筆同名資料，請設定學生電子郵件（OpenID用的Email）以便精確判斷。");
                 } else {
                     $row = $xoopsDB->fetchRow($result);
                     if (is_array($row)) {
@@ -238,13 +240,15 @@ class Tools
         if (empty($ids)) {
             return [];
         }
-        $school_year = (int) $school_year;
-        $in_clause   = implode(',', $ids);
-        $sql         = "select a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`
-            from `" . $xoopsDB->prefix("scs_general") . "` as a
-            join `" . $xoopsDB->prefix("scs_students") . "` as b on a.`stu_id`=b.`stu_id`
-            where a.`stu_id` in ({$in_clause}) and a.`school_year`='{$school_year}'";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $school_year  = (int) $school_year;
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $types        = str_repeat('i', count($ids)) . 'i';
+        $params       = array_merge($ids, [$school_year]);
+        $sql          = 'SELECT a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`
+            FROM `' . $xoopsDB->prefix('scs_general') . '` AS a
+            JOIN `' . $xoopsDB->prefix('scs_students') . '` AS b ON a.`stu_id` = b.`stu_id`
+            WHERE a.`stu_id` IN (' . $placeholders . ') AND a.`school_year` = ?';
+        $result = Utility::query($sql, $types, $params);
         $stus   = [];
         while ($row = $xoopsDB->fetchArray($result)) {
             $stus[(int) $row['stu_id']] = $row;
@@ -258,10 +262,17 @@ class Tools
         global $xoopsDB;
         $stus        = [];
         $school_year = (int) $school_year;
-        $grade_all   = implode(',', array_filter(array_map('intval', (array) $grade_arr)));
-        $and_grade   = empty($grade_all) ? '' : "and stu_grade in ($grade_all)";
-        $sql       = "select `stu_id` from `" . $xoopsDB->prefix("scs_general") . "` where school_year='{$school_year}' $and_grade";
-        $result    = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $grades      = array_values(array_unique(array_filter(array_map('intval', (array) $grade_arr))));
+        if (!empty($grades)) {
+            $placeholders = implode(',', array_fill(0, count($grades), '?'));
+            $types        = 'i' . str_repeat('i', count($grades));
+            $params       = array_merge([$school_year], $grades);
+            $sql          = 'SELECT `stu_id` FROM `' . $xoopsDB->prefix('scs_general') . '` WHERE `school_year` = ? AND `stu_grade` IN (' . $placeholders . ')';
+            $result       = Utility::query($sql, $types, $params);
+        } else {
+            $sql    = 'SELECT `stu_id` FROM `' . $xoopsDB->prefix('scs_general') . '` WHERE `school_year` = ?';
+            $result = Utility::query($sql, 'i', [$school_year]);
+        }
         while (list($stu_id) = $xoopsDB->fetchRow($result)) {
             $stus[$stu_id] = $stu_id;
         }
@@ -274,31 +285,40 @@ class Tools
         global $xoopsDB;
         $stu_id      = (int) $stu_id;
         $school_year = (int) $school_year;
-        $sql ="select a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`
-            from `" . $xoopsDB->prefix("scs_general") . "` as a
-            join `" . $xoopsDB->prefix("scs_students") . "` as b on a.`stu_id`=b.`stu_id`
-            where a.`stu_id`='{$stu_id}' and a.`school_year`='{$school_year}'";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql         = 'SELECT a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`
+            FROM `' . $xoopsDB->prefix('scs_general') . '` AS a
+            JOIN `' . $xoopsDB->prefix('scs_students') . '` AS b ON a.`stu_id` = b.`stu_id`
+            WHERE a.`stu_id` = ? AND a.`school_year` = ?';
+        $result = Utility::query($sql, 'ii', [$stu_id, $school_year]);
         $stu    = $xoopsDB->fetchArray($result);
         return $stu;
     }
 
     //取得某學年度的所有學生id
-    public static function get_stus($school_year)
+    public static function get_stus($school_year, $seme = '')
     {
         global $xoopsDB;
         $stu_arr     = [];
         $school_year = (int) $school_year;
-        $sql     = "select a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`, e.`club_title`, e.`club_year`, e.`club_seme`
-            from `" . $xoopsDB->prefix("scs_general") . "` as a
-            join `" . $xoopsDB->prefix("scs_students") . "` as b on a.`stu_id`=b.`stu_id`
-            join `" . $xoopsDB->prefix("club_apply") . "` as c on b.`stu_id`=c.`stu_id` and c.`apply_year`= '{$school_year}'
-            join `" . $xoopsDB->prefix("club_choice") . "` as d on c.`apply_id`=d.`apply_id`
-            join `" . $xoopsDB->prefix("club_main") . "` as e on e.`club_id`=d.`club_id`
-            where  a.`school_year`='{$school_year}' and d.choice_result='正取'
-            order by a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`";
+        $seme        = (int) $seme;
+        $sql         = 'SELECT a.`stu_id`, a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`, b.`stu_no`, b.`stu_name`, e.`club_title`, e.`club_year`, e.`club_seme`
+            FROM `' . $xoopsDB->prefix('scs_general') . '` AS a
+            JOIN `' . $xoopsDB->prefix('scs_students') . '` AS b ON a.`stu_id` = b.`stu_id`
+            JOIN `' . $xoopsDB->prefix('club_apply') . '` AS c ON b.`stu_id` = c.`stu_id` AND c.`apply_year` = ?
+            JOIN `' . $xoopsDB->prefix('club_choice') . '` AS d ON c.`apply_id` = d.`apply_id`
+            JOIN `' . $xoopsDB->prefix('club_main') . '` AS e ON e.`club_id` = d.`club_id`
+            WHERE a.`school_year` = ? AND d.`choice_result` = ?';
+        $types  = 'iis';
+        $params = [$school_year, $school_year, '正取'];
+        if ($seme > 0) {
+            $sql     .= ' AND c.`apply_seme` = ? AND e.`club_seme` = ?';
+            $types   .= 'ii';
+            $params[] = $seme;
+            $params[] = $seme;
+        }
+        $sql .= ' ORDER BY a.`stu_grade`, a.`stu_class`, a.`stu_seat_no`';
 
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $result = Utility::query($sql, $types, $params);
         while ($all = $xoopsDB->fetchArray($result)) {
             $stu_grade                                     = $all['stu_grade'];
             $stu_class                                     = $all['stu_class'];
@@ -310,15 +330,18 @@ class Tools
     public static function isOfficer($uid = '', $return_arr = true)
     {
         global $xoopsUser, $xoopsDB;
+        if (!$xoopsUser) {
+            return false;
+        }
         if ($xoopsUser->user_icq() == 'teacher') {
 
             if (empty($uid)) {
                 $uid = $xoopsUser->uid();
             }
-            $uid = (int) $uid;
-            $sql = "select `col_sn`,`data_name` from `" . $xoopsDB->prefix("club_data_center") . "`
-            where `col_name`='club_setup' and `data_value`='{$uid}' and `data_name`='officer' order by col_sn desc";
-            $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            $uid = (string) (int) $uid;
+            $sql = 'SELECT `col_sn`, `data_name` FROM `' . $xoopsDB->prefix('club_data_center') . '`
+                WHERE `col_name` = ? AND `data_value` = ? AND `data_name` = ? ORDER BY `col_sn` DESC';
+            $result = Utility::query($sql, 'sss', ['club_setup', $uid, 'officer']);
 
             $years = [];
             while (list($year, $class) = $xoopsDB->fetchRow($result)) {
@@ -477,19 +500,24 @@ class Tools
     public static function get_general_data_arr($table = '', $col = 'school_year', $condition = [])
     {
         global $xoopsDB;
-        $arr   = $where_condition   = [];
-        $where = "";
-        $table = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $table);
-        $col   = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $col);
+        $arr             = [];
+        $where_condition = [];
+        $types           = '';
+        $params          = [];
+        $where           = '';
+        $table           = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $table);
+        $col             = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $col);
         if ($condition) {
             foreach ($condition as $k => $v) {
                 $k                 = preg_replace('/[^a-zA-Z0-9_]/', '', (string) $k);
-                $where_condition[] = "`{$k}`=" . $xoopsDB->quoteString((string) $v);
+                $where_condition[] = "`{$k}` = ?";
+                $types            .= 's';
+                $params[]          = (string) $v;
             }
-            $where = "where " . implode(' and ', $where_condition);
+            $where = 'WHERE ' . implode(' AND ', $where_condition);
         }
-        $sql    = "select `{$col}` from `" . $xoopsDB->prefix($table) . "` $where group by `{$col}` order by `{$col}`";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql    = "SELECT `{$col}` FROM `" . $xoopsDB->prefix($table) . "` {$where} GROUP BY `{$col}` ORDER BY `{$col}`";
+        $result = Utility::query($sql, $types, $params);
         while (list($data) = $xoopsDB->fetchRow($result)) {
             if (empty($data)) {
                 continue;
@@ -510,8 +538,11 @@ class Tools
     //取得輔導系統的偏好設定
     public static function get_xoopsModuleConfig()
     {
-        $modhandler        = xoops_gethandler('module');
-        $xoopsModule       = $modhandler->getByDirname("scs");
+        $modhandler  = xoops_gethandler('module');
+        $xoopsModule = $modhandler->getByDirname("scs");
+        if (!is_object($xoopsModule)) {
+            return [];
+        }
         $config_handler    = xoops_gethandler('config');
         $xoopsModuleConfig = $config_handler->getConfigsByCat(0, $xoopsModule->mid());
         return $xoopsModuleConfig;
@@ -531,13 +562,20 @@ class Tools
             redirect_header($back_url, 3, '請選擇要匯入的成績檔（xlsx）');
         }
 
+        // 限制上傳檔案大小上限為 5MB
+        $max_size = 5 * 1024 * 1024;
+        if ((int) ($_FILES['scorefile']['size'] ?? 0) <= 0 || (int) $_FILES['scorefile']['size'] > $max_size) {
+            redirect_header($back_url, 3, '成績檔大小不可超過 5MB');
+        }
+
         // 檢查副檔名與 MIME（xlsx 實際為 zip 格式）
         $ext = strtolower(pathinfo((string) $_FILES['scorefile']['name'], PATHINFO_EXTENSION));
         $mime = '';
         if (function_exists('finfo_open')) {
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            $mime  = (string) finfo_file($finfo, $_FILES['scorefile']['tmp_name']);
-            finfo_close($finfo);
+            if ($finfo) {
+                $mime = (string) finfo_file($finfo, $_FILES['scorefile']['tmp_name']);
+            }
         }
         $allow_mime = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'];
         if ('xlsx' !== $ext || ('' !== $mime && !in_array($mime, $allow_mime, true))) {
@@ -578,8 +616,8 @@ class Tools
             $club_score = (int) $club_score;
 
             //寫入資料庫
-            $sql = "update `" . $xoopsDB->prefix("club_choice") . "` set club_score='$club_score' where apply_id='{$apply_id}' and club_id='{$club_id}' and choice_result='正取'";
-            $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+            $sql = 'UPDATE `' . $xoopsDB->prefix('club_choice') . '` SET `club_score` = ? WHERE `apply_id` = ? AND `club_id` = ? AND `choice_result` = ?';
+            Utility::query($sql, 'iiis', [$club_score, $apply_id, $club_id, '正取']);
         }
     }
 

@@ -44,6 +44,10 @@ $to       = preg_match('/^clubTab\d+$/', $to) ? $to : '';
 $key      = Request::getString('key');
 
 // 會異動資料的動作，一律僅接受 POST 並檢查 token
+$post_only_ops = ['club_main_store', 'club_main_update'];
+if (in_array($op, $post_only_ops, true) && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    redirect_header('index.php', 3, _TAD_PERMISSION_DENIED);
+}
 $token_ops = ['club_main_destroy', 'batch_apply', 'choice_result_ok', 'choice_result_del_ok', 'choice_result_all_random', 'choice_result_random', 'import_score'];
 if (in_array($op, $token_ops, true)) {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {

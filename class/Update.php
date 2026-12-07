@@ -56,6 +56,7 @@ class Update
             ['table' => 'club_apply', 'name' => 'idx_club_apply_stu', 'cols' => '(`stu_id`)'],
             ['table' => 'club_choice', 'name' => 'idx_club_choice_club_result', 'cols' => '(`club_id`,`choice_result`(50))'],
             ['table' => 'club_choice', 'name' => 'idx_club_choice_club_sort', 'cols' => '(`club_id`,`choice_sort`)'],
+            ['table' => 'club_data_center', 'name' => 'idx_club_dc_lookup', 'cols' => '(`col_name`,`data_name`,`col_sn`)'],
             ['table' => 'club_main', 'name' => 'idx_club_main_ys', 'cols' => '(`club_year`,`club_seme`)'],
         ];
 
@@ -65,6 +66,44 @@ class Update
             $result = $xoopsDB->query("SHOW INDEX FROM `{$table}` WHERE Key_name = '{$name}'");
             if ($result && $xoopsDB->getRowsNum($result) === 0) {
                 $sql = "ALTER TABLE `{$table}` ADD INDEX `{$name}` {$idx['cols']}";
+                $xoopsDB->queryF($sql) or redirect_header(XOOPS_URL . '/modules/club/admin/index.php', 30, $xoopsDB->error());
+            }
+        }
+    }
+
+    // 將 club_main.club_num 由 varchar 轉為 smallint unsigned（先清理非數字值，冪等）
+    public static function ensure_club_num_int()
+    {
+        global $xoopsDB;
+        $table  = $xoopsDB->prefix('club_main');
+        $result = $xoopsDB->query("SHOW COLUMNS FROM `{$table}` LIKE 'club_num'");
+        if (!$result) {
+            return;
+        }
+        $col = $xoopsDB->fetchArray($result);
+        if (!empty($col['Type']) && stripos((string) $col['Type'], 'smallint') === false) {
+            $clean_sql = "UPDATE `{$table}` SET `club_num` = '0' WHERE `club_num` IS NULL OR `club_num` = '' OR `club_num` NOT REGEXP '^[0-9]+$'";
+            $xoopsDB->queryF($clean_sql) or redirect_header(XOOPS_URL . '/modules/club/admin/index.php', 30, $xoopsDB->error());
+
+            $alter_sql = "ALTER TABLE `{$table}` MODIFY `club_num` smallint(5) unsigned NOT NULL DEFAULT 0 COMMENT '上課人數'";
+            $xoopsDB->queryF($alter_sql) or redirect_header(XOOPS_URL . '/modules/club/admin/index.php', 30, $xoopsDB->error());
+        }
+    }
+
+    // 將模組資料表引擎由 MyISAM 轉換為 InnoDB（冪等）
+    public static function ensure_innodb()
+    {
+        global $xoopsDB;
+        $tables = ['club_apply', 'club_choice', 'club_data_center', 'club_main'];
+        foreach ($tables as $t) {
+            $table  = $xoopsDB->prefix($t);
+            $result = $xoopsDB->query("SHOW TABLE STATUS LIKE '{$table}'");
+            if (!$result) {
+                continue;
+            }
+            $row = $xoopsDB->fetchArray($result);
+            if (!empty($row['Engine']) && strcasecmp((string) $row['Engine'], 'InnoDB') !== 0) {
+                $sql = "ALTER TABLE `{$table}` ENGINE=InnoDB";
                 $xoopsDB->queryF($sql) or redirect_header(XOOPS_URL . '/modules/club/admin/index.php', 30, $xoopsDB->error());
             }
         }

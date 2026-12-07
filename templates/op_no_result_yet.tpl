@@ -1,6 +1,6 @@
 <h2 class="club"><{$year|default:''}>學年度第<{$seme|default:''}>學期尚未錄取學生一覽</h2>
 
-<div class="pull-right float-right bar">
+<div class="float-end bar">
     <a href="index.php" class="btn btn-success"><i class="fa fa-undo" aria-hidden="true"></i> 回社團一覽</a>
     <{if ($apply_power.import|default:false) and ($clubs_not_ok_sum|default:0)!=0}>
         <form action="index.php" method="post" style="display:inline;">
@@ -8,18 +8,19 @@
             <input type="hidden" name="year" value="<{$year|default:''}>">
             <input type="hidden" name="seme" value="<{$seme|default:''}>">
             <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
-            <button type="submit" class="btn btn-primary" data-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"> <i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</button>
+            <button type="submit" class="btn btn-primary" data-bs-toggle="tooltip" title="將 <{$clubs_not_ok_sum|default:''}> 位尚未錄取的學生依照其志願序優先順序隨機錄取"> <i class="fa fa-check-square" aria-hidden="true"></i> 批次亂數錄取</button>
         </form>
     <{/if}>
 </div>
 <table class="table table-striped table-hover" style="background:white;margin:20px auto;">
+    <caption class="visually-hidden"><{$year|default:''}>學年度第<{$seme|default:''}>學期尚未錄取學生一覽表</caption>
     <thead>
-        <tr class="info">
+        <tr class="table-info">
 
-            <th>
+            <th scope="col">
                 班級
             </th>
-            <th>
+            <th scope="col">
                 尚未錄取者（共 <{$clubs_not_ok_sum|default:''}> 位）
             </th>
         </tr>

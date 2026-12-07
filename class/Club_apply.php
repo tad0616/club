@@ -73,12 +73,7 @@ class Club_apply
             $all_club_apply[] = $all;
         }
 
-        //刪除確認的JS
-        $SweetAlert = new SweetAlert();
         $self = basename($_SERVER['SCRIPT_NAME']);
-        $SweetAlert->render('club_apply_destroy_func',
-            "{$self}?op=club_apply_destroy&XOOPS_TOKEN_REQUEST=" . Tools::get_url_token() . "&apply_id=", "apply_id");
-
         $xoopsTpl->assign('action', $self);
         $xoopsTpl->assign('all_club_apply', $all_club_apply);
     }
@@ -154,45 +149,26 @@ class Club_apply
         $stu_id = (int) $stu_id;
         Tools::chk_apply_power(__FILE__, __LINE__, 'store', $stu_id);
 
-        // 所有值一律在此處轉型或跳脫（含由資料庫讀出再傳入的值）
-        $stu_name = addslashes((string) (!empty($stu_name) ? $stu_name : ($xoopsUser ? $xoopsUser->name() : '')));
-        $stu_grade = (int) (!empty($stu_grade) ? $stu_grade : ($xoopsUser ? $xoopsUser->user_from() : 0));
-        // if ($stu_grade >= 7) {
-        //     $stu_grade -= 6;
-        // }
-        $stu_class = (int) (!empty($stu_class) ? $stu_class : ($xoopsUser ? $xoopsUser->user_sig() : 0));
+        // 所有值一律在此處轉型（Utility::query 參數化綁定不需 addslashes）
+        $stu_name    = (string) (!empty($stu_name) ? $stu_name : ($xoopsUser ? $xoopsUser->name() : ''));
+        $stu_grade   = (int) (!empty($stu_grade) ? $stu_grade : ($xoopsUser ? $xoopsUser->user_from() : 0));
+        $stu_class   = (int) (!empty($stu_class) ? $stu_class : ($xoopsUser ? $xoopsUser->user_sig() : 0));
         $stu_seat_no = (int) (!empty($stu_seat_no) ? $stu_seat_no : ($_SESSION['stu_seat_no'] ?? 0));
-        $stu_no = addslashes((string) (!empty($stu_no) ? $stu_no : ($_SESSION['stu_no'] ?? '')));
-        $apply_year = (int) $apply_year;
-        $apply_seme = (int) $apply_seme;
+        $stu_no      = (string) (!empty($stu_no) ? $stu_no : ($_SESSION['stu_no'] ?? ''));
+        $apply_year  = (int) $apply_year;
+        $apply_seme  = (int) $apply_seme;
         //取得使用者編號
-        $stu_uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
+        $stu_uid    = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
         $apply_time = date("Y-m-d H:i:s", xoops_getUserTimestamp(time()));
 
-        $sql = "insert into `" . $xoopsDB->prefix("club_apply") . "` (
-        `stu_id`,
-        `stu_name`,
-        `stu_grade`,
-        `stu_class`,
-        `stu_seat_no`,
-        `stu_no`,
-        `apply_year`,
-        `apply_seme`,
-        `stu_uid`,
-        `apply_time`
-        ) values(
-        '{$stu_id}',
-        '{$stu_name}',
-        '{$stu_grade}',
-        '{$stu_class}',
-        '{$stu_seat_no}',
-        '{$stu_no}',
-        '{$apply_year}',
-        '{$apply_seme}',
-        '{$stu_uid}',
-        '{$apply_time}'
-        )";
-        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'INSERT INTO `' . $xoopsDB->prefix('club_apply') . '` (
+            `stu_id`, `stu_name`, `stu_grade`, `stu_class`, `stu_seat_no`,
+            `stu_no`, `apply_year`, `apply_seme`, `stu_uid`, `apply_time`
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)';
+        Utility::query($sql, 'isiiisiiis', [
+            $stu_id, $stu_name, $stu_grade, $stu_class, $stu_seat_no,
+            $stu_no, $apply_year, $apply_seme, $stu_uid, $apply_time,
+        ]);
 
         //取得最後新增資料的流水編號
         $apply_id = $xoopsDB->getInsertId();
@@ -244,10 +220,7 @@ class Club_apply
 
         $xoopsTpl->assign('stu_uid_name', $stu_uid_name);
 
-        $SweetAlert = new SweetAlert();
         $self = basename($_SERVER['SCRIPT_NAME']);
-        $SweetAlert->render('club_apply_destroy_func', "{$self}?op=club_apply_destroy&XOOPS_TOKEN_REQUEST=" . Tools::get_url_token() . "&apply_id=", "apply_id");
-
         $xoopsTpl->assign('action', $self);
     }
 
@@ -270,30 +243,33 @@ class Club_apply
         $stu_id = (int) ($_POST['stu_id'] ?? $orig['stu_id']);
         Tools::chk_apply_power(__FILE__, __LINE__, 'update', $stu_id);
 
-        $stu_name    = addslashes((string) ($_POST['stu_name'] ?? ''));
+        $stu_name    = (string) ($_POST['stu_name'] ?? '');
         $stu_grade   = (int) ($_POST['stu_grade'] ?? 0);
         $stu_class   = (int) ($_POST['stu_class'] ?? 0);
         $stu_seat_no = (int) ($_POST['stu_seat_no'] ?? 0);
-        $stu_no      = addslashes((string) ($_POST['stu_no'] ?? ''));
+        $stu_no      = (string) ($_POST['stu_no'] ?? '');
         $apply_year  = (int) ($_POST['apply_year'] ?? 0);
         $apply_seme  = (int) ($_POST['apply_seme'] ?? 0);
         //取得使用者編號
-        $stu_uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
+        $stu_uid    = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
         $apply_time = date("Y-m-d H:i:s", xoops_getUserTimestamp(time()));
 
-        $sql = "update `" . $xoopsDB->prefix("club_apply") . "` set
-        `stu_id` = '{$stu_id}',
-        `stu_name` = '{$stu_name}',
-        `stu_grade` = '{$stu_grade}',
-        `stu_class` = '{$stu_class}',
-        `stu_seat_no` = '{$stu_seat_no}',
-        `stu_no` = '{$stu_no}',
-        `apply_year` = '{$apply_year}',
-        `apply_seme` = '{$apply_seme}',
-        `stu_uid` = '{$stu_uid}',
-        `apply_time` = '{$apply_time}'
-        where `apply_id` = '$apply_id'";
-        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'UPDATE `' . $xoopsDB->prefix('club_apply') . '` SET
+            `stu_id` = ?,
+            `stu_name` = ?,
+            `stu_grade` = ?,
+            `stu_class` = ?,
+            `stu_seat_no` = ?,
+            `stu_no` = ?,
+            `apply_year` = ?,
+            `apply_seme` = ?,
+            `stu_uid` = ?,
+            `apply_time` = ?
+            WHERE `apply_id` = ?';
+        Utility::query($sql, 'isiiisiiisi', [
+            $stu_id, $stu_name, $stu_grade, $stu_class, $stu_seat_no,
+            $stu_no, $apply_year, $apply_seme, $stu_uid, $apply_time, $apply_id,
+        ]);
 
         return $apply_id;
     }
@@ -312,9 +288,8 @@ class Club_apply
         if (empty($apply)) return;
         Tools::chk_apply_power(__FILE__, __LINE__, 'destroy', $apply['stu_id']);
 
-        $sql = "delete from `" . $xoopsDB->prefix("club_apply") . "`
-        where `apply_id` = '{$apply_id}'";
-        $xoopsDB->queryF($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql = 'DELETE FROM `' . $xoopsDB->prefix('club_apply') . '` WHERE `apply_id` = ?';
+        Utility::query($sql, 'i', [$apply_id]);
 
     }
 
@@ -335,13 +310,14 @@ class Club_apply
         }
 
         if (!empty($apply_id)) {
-            $sql = "select * from `" . $xoopsDB->prefix("club_apply") . "`
-            where `apply_id` = '{$apply_id}'";
+            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('club_apply') . '` WHERE `apply_id` = ?';
+            $result = Utility::query($sql, 'i', [$apply_id]);
         } elseif (!empty($stu_id) and !empty($apply_year) and !empty($apply_seme)) {
-            $sql = "select * from `" . $xoopsDB->prefix("club_apply") . "`
-            where `stu_id` = '{$stu_id}' and apply_year='{$apply_year}' and apply_seme='{$apply_seme}'";
+            $sql    = 'SELECT * FROM `' . $xoopsDB->prefix('club_apply') . '` WHERE `stu_id` = ? AND `apply_year` = ? AND `apply_seme` = ?';
+            $result = Utility::query($sql, 'iii', [$stu_id, $apply_year, $apply_seme]);
+        } else {
+            return;
         }
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
         $data = $xoopsDB->fetchArray($result);
         return $data;
     }
@@ -352,8 +328,8 @@ class Club_apply
         global $xoopsDB;
         $apply_year = (int) $apply_year;
         $apply_seme = (int) $apply_seme;
-        $sql = "select * from `" . $xoopsDB->prefix("club_apply") . "` where apply_year='{$apply_year}' and apply_seme='{$apply_seme}'";
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $sql        = 'SELECT * FROM `' . $xoopsDB->prefix('club_apply') . '` WHERE `apply_year` = ? AND `apply_seme` = ?';
+        $result     = Utility::query($sql, 'ii', [$apply_year, $apply_seme]);
         $data_arr = [];
         while ($data = $xoopsDB->fetchArray($result)) {
             $apply_id = $data['apply_id'];
@@ -368,16 +344,13 @@ class Club_apply
 
         global $xoopsDB, $xoopsTpl;
         Tools::chk_club_power(__FILE__, __LINE__, 'search_stu');
-        $key = (string) $key;
-        // LIKE 的萬用字元也一併跳脫
-        $key_sql = addslashes($key);
-        $key_like = addcslashes($key_sql, '%_');
-        $year = (int) $year;
-        $seme = (int) $seme;
-        $sql = "select * from `" . $xoopsDB->prefix("club_apply") . "`
-            where (`stu_name` like '%{$key_like}%' or `stu_no` = '{$key_sql}') and apply_year='{$year}' and apply_seme='{$seme}'";
-
-        $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+        $key      = (string) $key;
+        $key_like = '%' . addcslashes($key, '%_\\') . '%';
+        $year     = (int) $year;
+        $seme     = (int) $seme;
+        $sql      = 'SELECT * FROM `' . $xoopsDB->prefix('club_apply') . '`
+            WHERE (`stu_name` LIKE ? OR `stu_no` = ?) AND `apply_year` = ? AND `apply_seme` = ?';
+        $result = Utility::query($sql, 'ssii', [$key_like, $key, $year, $seme]);
         $all_stu = [];
         while ($data = $xoopsDB->fetchArray($result)) {
             $all_stu[] = $data;

@@ -167,20 +167,32 @@ th.c3 {
     box-shadow: 2px 2px 5px 0px rgba(0, 0, 0, 0.5);
 }
 
-.tooltip.bs-tooltip-right .arrow:before {
-    border-right-color: #830d48 !important;
+.bs-tooltip-end .tooltip-arrow::before,
+.bs-tooltip-auto[data-popper-placement^="right"] .tooltip-arrow::before {
+    border-right-color: #830d48;
 }
 
-.tooltip.bs-tooltip-left .arrow:before {
-    border-left-color: #830d48 !important;
+.bs-tooltip-start .tooltip-arrow::before,
+.bs-tooltip-auto[data-popper-placement^="left"] .tooltip-arrow::before {
+    border-left-color: #830d48;
 }
 
-.tooltip.bs-tooltip-bottom .arrow:before {
-    border-bottom-color: #830d48 !important;
+.bs-tooltip-bottom .tooltip-arrow::before,
+.bs-tooltip-auto[data-popper-placement^="bottom"] .tooltip-arrow::before {
+    border-bottom-color: #830d48;
 }
 
-.tooltip.bs-tooltip-top .arrow:before {
-    border-top-color: #830d48 !important;
+.bs-tooltip-top .tooltip-arrow::before,
+.bs-tooltip-auto[data-popper-placement^="top"] .tooltip-arrow::before {
+    border-top-color: #830d48;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
 h1.club,

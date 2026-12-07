@@ -19,7 +19,9 @@ if (!isset($_SESSION['stu_id']) or !isset($_SESSION['stu_seat_no'])) {
             $_SESSION['stu_no']      = '';
         }
     } else {
-        return false;
+        $_SESSION['stu_id']      = false;
+        $_SESSION['stu_seat_no'] = '';
+        $_SESSION['stu_no']      = '';
     }
 }
 

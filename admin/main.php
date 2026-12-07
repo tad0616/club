@@ -155,6 +155,9 @@ $copy_students = Request::getInt('copy_students');
 /*-----------執行動作判斷區----------*/
 switch ($op) {
     case 'save_club_officer':
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+            redirect_header('main.php', 3, _TAD_PERMISSION_DENIED);
+        }
         Utility::xoops_security_check();
         $club_ys = save_club_officer($club_year, $club_seme, $club, $copy_from_ys, $copy_students);
         redirect_header("main.php?club_ys={$club_ys}", 3, '儲存完成');
@@ -168,10 +171,6 @@ switch ($op) {
 
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('now_op', $op);
-$xoTheme->addStylesheet('/modules/tadtools/css/font-awesome/css/font-awesome.css');
-if (($_SESSION['bootstrap'] ?? 0) == 4) {
-    $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm4.css');
-} else {
-    $xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm3.css');
-}
+$xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/font-awesome/css/font-awesome.css');
+$xoTheme->addStylesheet(XOOPS_URL . '/modules/tadtools/css/xoops_adm5.css');
 require_once __DIR__ . '/footer.php';

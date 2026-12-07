@@ -2,24 +2,24 @@
     <{$club_year|default:''}>-<{$club_seme|default:''}> <{$club_title|default:''}>
 </h2>
 
-<div class="text-right bar">
+<div class="text-end bar">
     <{if ($club_power.destroy|default:false) and !($ok_num|default:0) and !($choice1_stu_arr|default:false)}>
-        <a href="javascript:club_main_destroy_func(<{$club_id|default:''}>);" class="btn btn-sm btn-sm btn-xs btn-danger"><i class="fa fa-times" aria-hidden="true"></i> 刪除<{$club_title|default:''}></a>
+        <button type="button" onclick="club_main_destroy_func(<{$club_id|default:''}>);" class="btn btn-sm btn-danger"><i class="fa fa-times" aria-hidden="true"></i> 刪除<{$club_title|default:''}></button>
     <{/if}>
     <{if $club_power.update|default:false}>
-        <a href="<{$xoops_url}>/modules/club/index.php?op=club_main_edit&club_id=<{$club_id|default:''}>" class="btn  btn-sm btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i> 編輯<{$club_title|default:''}></a>
+        <a href="<{$xoops_url}>/modules/club/index.php?op=club_main_edit&club_id=<{$club_id|default:''}>" class="btn btn-sm btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i> 編輯<{$club_title|default:''}></a>
     <{/if}>
     <{if $club_power.create|default:false}>
-        <a href="<{$xoops_url}>/modules/club/index.php?op=club_main_create" class="btn btn-sm btn-sm btn-xs btn-info"><i class="fa fa-plus"></i> 新增社團</a>
+        <a href="<{$xoops_url}>/modules/club/index.php?op=club_main_create" class="btn btn-sm btn-info"><i class="fa fa-plus" aria-hidden="true"></i> 新增社團</a>
     <{/if}>
-    <a href="<{$xoops_url}>/modules/club/" class="btn btn-sm btn-sm btn-xs btn-success"><i class="fa fa-undo" aria-hidden="true"></i> 回社團一覽</a>
+    <a href="<{$xoops_url}>/modules/club/" class="btn btn-sm btn-success"><i class="fa fa-undo" aria-hidden="true"></i> 回社團一覽</a>
 </div>
 
 <div class="alert alert-warning">
-    <span data-toggle="tooltip" title="正取人數 / 招收人數"><i class="fa fa-users"></i> <{$ok_num|default:''}>/<{$club_num|default:''}></span>
-    <span data-toggle="tooltip" title="上課地點"><i class="fa fa-location-dot"></i> <{$club_place|default:''}></span>
-    <span data-toggle="tooltip" title="授課教師"><i class="fa fa-circle-user"></i> <{$club_tea_name|default:''}></span>
-    <span data-toggle="tooltip" title="可報名年級"><i class="fa fa-street-view"></i> <{foreach from=$club_grade item=grade}><{$grade|default:''}>年級 <{/foreach}></span>
+    <span data-bs-toggle="tooltip" title="正取人數 / 招收人數"><i class="fa fa-users" aria-hidden="true"></i> <{$ok_num|default:''}>/<{$club_num|default:''}></span>
+    <span data-bs-toggle="tooltip" title="上課地點"><i class="fa fa-location-dot" aria-hidden="true"></i> <{$club_place|default:''}></span>
+    <span data-bs-toggle="tooltip" title="授課教師"><i class="fa fa-circle-user" aria-hidden="true"></i> <{$club_tea_name|default:''}></span>
+    <span data-bs-toggle="tooltip" title="可報名年級"><i class="fa fa-street-view" aria-hidden="true"></i> <{foreach from=$club_grade item=grade}><{$grade|default:''}>年級 <{/foreach}></span>
 </div>
 
 <{if $club_desc|default:false}>
@@ -62,6 +62,6 @@
         }
     }
     $(document).ready(function() {
-        $('[data-toggle="tooltip"]').tooltip();
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) { if (window.bootstrap && bootstrap.Tooltip) { bootstrap.Tooltip.getOrCreateInstance(el); } });
     });
 </script>

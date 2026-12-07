@@ -33,6 +33,10 @@ $club_id = Request::getInt('club_id');
 $year    = \XoopsModules\Club\Tools::get_club_year();
 $seme    = \XoopsModules\Club\Tools::get_club_seme();
 
+// 寫入與刪除動作僅接受 POST
+if (in_array($op, ['club_main_store', 'club_main_update'], true) && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+    redirect_header('club.php', 3, _TAD_PERMISSION_DENIED);
+}
 // 刪除動作僅接受 POST 並檢查 token
 if ('club_main_destroy' === $op) {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
