@@ -23,7 +23,7 @@ CREATE TABLE `club_choice` (
   `club_score` tinyint(3) unsigned default '0' COMMENT '成績',
   `score_date` datetime COMMENT '輸入成績日期',
   PRIMARY KEY  (`apply_id`,`club_id`,`choice_sort`),
-  KEY `idx_club_choice_club_result` (`club_id`,`choice_result`),
+  KEY `idx_club_choice_club_result` (`club_id`,`choice_result`(50)),
   KEY `idx_club_choice_club_sort` (`club_id`,`choice_sort`)
 ) ENGINE=MyISAM;
 

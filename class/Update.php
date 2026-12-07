@@ -54,7 +54,7 @@ class Update
         $indexes = [
             ['table' => 'club_apply', 'name' => 'idx_club_apply_ys_stu', 'cols' => '(`apply_year`,`apply_seme`,`stu_id`)'],
             ['table' => 'club_apply', 'name' => 'idx_club_apply_stu', 'cols' => '(`stu_id`)'],
-            ['table' => 'club_choice', 'name' => 'idx_club_choice_club_result', 'cols' => '(`club_id`,`choice_result`)'],
+            ['table' => 'club_choice', 'name' => 'idx_club_choice_club_result', 'cols' => '(`club_id`,`choice_result`(50))'],
             ['table' => 'club_choice', 'name' => 'idx_club_choice_club_sort', 'cols' => '(`club_id`,`choice_sort`)'],
             ['table' => 'club_main', 'name' => 'idx_club_main_ys', 'cols' => '(`club_year`,`club_seme`)'],
         ];
