@@ -1,8 +1,8 @@
 <h2 class="club">
-    <form class="d-inline-flex align-items-center gap-2">
+    <form action="main.php" method="get" class="d-inline-flex align-items-center gap-2">
         <div>
             <label for="club_ys" class="visually-hidden">選擇學年學期</label>
-            <select name="club_ys" id="club_ys" class="form-select" onchange="location.href='main.php?club_ys='+this.value">
+            <select name="club_ys" id="club_ys" class="form-select">
                 <option value="">選學年學期</option>
                 <{if $club_year_arr|default:false}>
                     <{foreach from=$club_year_arr item=year}>
@@ -16,6 +16,9 @@
                     <option value="<{$club_year|default:''|escape}>-2" <{if $club_seme == 2}>selected<{/if}>><{$club_year|default:''|escape}>學年度第 2 學期</option>
                 <{/if}>
             </select>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-outline-primary club-action-btn">切換</button>
         </div>
         <div>
             設定

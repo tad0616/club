@@ -211,3 +211,14 @@ div.CPbigTitle{
 /* menu */
 
 .txtchangelog { height:350px; overflow:auto;}
+
+/* 無障礙 AAA 目標尺寸（>= 44x44px）後台操作按鈕 */
+.club-action-btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    vertical-align: middle;
+}

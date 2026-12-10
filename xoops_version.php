@@ -31,7 +31,7 @@ $modversion['image'] = "images/logo.png";
 $modversion['dirname'] = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['status_version'] = '1.0';
+$modversion['status_version'] = '2.0';
 $modversion['release_date'] = '2020-04-10';
 $modversion['module_website_url'] = 'https://tad0616.net';
 $modversion['module_website_name'] = _MI_CLUB_AUTHOR_WEB;

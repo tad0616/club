@@ -51,7 +51,7 @@
                         <input type="hidden" name="club_id" value="<{$club_id|default:''}>">
                         <input type="hidden" name="to" value="clubTab1">
                         <input type="hidden" name="XOOPS_TOKEN_REQUEST" value="<{$xoops_token|default:''}>">
-                        <button type="submit" style="border:0;background:none;padding:4px;cursor:pointer;" aria-label="取消「<{$stu.stu_name|escape}>」的正取"><img src="images/multiply.png" alt="取消「<{$stu.stu_name|escape}>」的正取" data-bs-toggle="tooltip" title="點我取消正取"></button>
+                        <button type="submit" class="club-action-btn" style="border:0;background:none;cursor:pointer;" aria-label="取消「<{$stu.stu_name|escape}>」的正取"><img src="images/multiply.png" alt="取消「<{$stu.stu_name|escape}>」的正取" data-bs-toggle="tooltip" title="點我取消正取"></button>
                     </form>
                 </td>
             </tr>

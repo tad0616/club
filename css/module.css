@@ -254,3 +254,38 @@ h3.club {
 .no {
     white-space: nowrap;
 }
+
+/* 無障礙 AAA（>= 7:1）第一志願人數徽章（#0d5c33 對 #ffffff 對比約 8.09:1） */
+.club-choice1-badge {
+    background-color: #0d5c33;
+    color: #ffffff;
+}
+
+/* 無障礙 AAA 目標尺寸（>= 44x44px）表格與排序操作按鈕 */
+.club-action-btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    vertical-align: middle;
+}
+
+.club-move-btn {
+    color: #212529;
+    border-color: #495057;
+    background-color: #ffffff;
+}
+
+.club-move-btn:hover:not(:disabled),
+.club-move-btn:focus-visible:not(:disabled) {
+    color: #ffffff;
+    background-color: #212529;
+    border-color: #212529;
+}
+
+.club-move-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

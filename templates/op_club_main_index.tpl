@@ -148,12 +148,12 @@
                     <{if $club_power.update|default:false}>
                         <td class="no">
                             <{if !($choice1.$club_id|default:0) and !($clubs_ok_num.$club_id|default:0)}>
-                                <button type="button" onclick="club_main_destroy_func(<{$data.club_id}>);" class="btn btn-sm btn-danger" title="<{$smarty.const._TAD_DEL}>「<{$data.club_title}>」" aria-label="<{$smarty.const._TAD_DEL}>「<{$data.club_title}>」"><i class="fa fa-trash" aria-hidden="true"></i></button>
+                                <button type="button" onclick="club_main_destroy_func(<{$data.club_id}>);" class="btn btn-sm btn-danger club-action-btn" title="<{$smarty.const._TAD_DEL}>「<{$data.club_title}>」" aria-label="<{$smarty.const._TAD_DEL}>「<{$data.club_title}>」"><i class="fa fa-trash" aria-hidden="true"></i></button>
                             <{/if}>
-                            <a href="<{$xoops_url}>/modules/club/index.php?op=club_main_edit&club_id=<{$data.club_id}>" class="btn btn-sm btn-warning" title="<{$smarty.const._TAD_EDIT}>「<{$data.club_title}>」" aria-label="<{$smarty.const._TAD_EDIT}>「<{$data.club_title}>」"><i class="fa fa-pencil" aria-hidden="true"></i></a>
+                            <a href="<{$xoops_url}>/modules/club/index.php?op=club_main_edit&club_id=<{$data.club_id}>" class="btn btn-sm btn-warning club-action-btn" title="<{$smarty.const._TAD_EDIT}>「<{$data.club_title}>」" aria-label="<{$smarty.const._TAD_EDIT}>「<{$data.club_title}>」"><i class="fa fa-pencil" aria-hidden="true"></i></a>
                             <{if $club_power.download|default:false}>
-                                <a href="<{$xoops_url}>/modules/club/excel_club_stu.php?club_id=<{$data.club_id}>" class="btn btn-sm btn-primary" data-bs-toggle="tooltip" title="下載「<{$data.club_title}>」的點名表" aria-label="下載「<{$data.club_title}>」的點名表"><i class="fa fa-users" aria-hidden="true"></i></a>
-                                <a href="<{$xoops_url}>/modules/club/excel_score_import.php?club_id=<{$data.club_id}>" class="btn btn-sm btn-warning" data-bs-toggle="tooltip" title="下載「<{$data.club_title}>」的成績匯入檔" aria-label="下載「<{$data.club_title}>」的成績匯入檔"><i class="fa fa-download" aria-hidden="true"></i></a>
+                                <a href="<{$xoops_url}>/modules/club/excel_club_stu.php?club_id=<{$data.club_id}>" class="btn btn-sm btn-primary club-action-btn" data-bs-toggle="tooltip" title="下載「<{$data.club_title}>」的點名表" aria-label="下載「<{$data.club_title}>」的點名表"><i class="fa fa-users" aria-hidden="true"></i></a>
+                                <a href="<{$xoops_url}>/modules/club/excel_score_import.php?club_id=<{$data.club_id}>" class="btn btn-sm btn-warning club-action-btn" data-bs-toggle="tooltip" title="下載「<{$data.club_title}>」的成績匯入檔" aria-label="下載「<{$data.club_title}>」的成績匯入檔"><i class="fa fa-download" aria-hidden="true"></i></a>
                             <{/if}>
 
                         </td>
